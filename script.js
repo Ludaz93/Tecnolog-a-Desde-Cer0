@@ -973,3 +973,120 @@ aplicarNombre(localStorage.getItem("tecnologia-v2-nombre") || "Juan David");
 actualizarHeaderStats();
 renderInicio();
 
+// === BUSCADOR DIRECTO, COLOR DE TEMA Y TARJETA DE ESTUDIANTE PNG ===
+const acentos = [
+  { nombre: "Azul", hex: "#1a6dff" },
+  { nombre: "Morado", hex: "#7c3aed" },
+  { nombre: "Esmeralda", hex: "#059669" },
+  { nombre: "Naranja", hex: "#ea580c" }
+];
+
+function aplicarAcento(hex) {
+  document.documentElement.style.setProperty("--primary", hex);
+  localStorage.setItem("tecnologia-v2-acento", hex);
+  document.querySelectorAll(".color-dot").forEach(d => {
+    d.classList.toggle("active", d.dataset.hex === hex);
+  });
+}
+
+const acentoGuardado = localStorage.getItem("tecnologia-v2-acento") || "#1a6dff";
+aplicarAcento(acentoGuardado);
+
+// Buscador directo a lecciones
+const searchBox = document.querySelector(".search-box");
+const inpBuscar = document.getElementById("input-buscar");
+if (searchBox && inpBuscar) {
+  const drop = document.createElement("div");
+  drop.id = "search-results";
+  drop.className = "search-results hidden";
+  searchBox.appendChild(drop);
+
+  inpBuscar.addEventListener("input", e => {
+    const q = e.target.value.trim().toLowerCase();
+    if (!q) { drop.classList.add("hidden"); return; }
+    const hits = [];
+    Object.keys(modulos).forEach(k => {
+      modulos[k].lecciones.forEach((l, i) => {
+        if (l.titulo.toLowerCase().includes(q) || l.contenido.toLowerCase().includes(q) || l.actividad.toLowerCase().includes(q)) {
+          hits.push({ k, i, mod: modulos[k].nombre, ico: modulos[k].ico, tit: l.titulo });
+        }
+      });
+    });
+    if (!hits.length) {
+      drop.innerHTML = `<div class="search-item muted">Sin resultados para "${esc(q)}"</div>`;
+    } else {
+      drop.innerHTML = hits.slice(0, 6).map(h =>
+        `<button class="search-item" onclick="abrirEstudio('${h.k}',${h.i});document.getElementById('search-results').classList.add('hidden');document.getElementById('input-buscar').value='';">${h.ico} <strong>${h.mod}:</strong> ${esc(h.tit)}</button>`
+      ).join("");
+    }
+    drop.classList.remove("hidden");
+  });
+
+  document.addEventListener("click", e => {
+    if (!searchBox.contains(e.target)) drop.classList.add("hidden");
+  });
+}
+
+// Selector de color + Tarjeta de Estudiante PNG en Logros
+function descargarTarjetaEstudiante() {
+  const c = document.createElement("canvas");
+  c.width = 900; c.height = 500;
+  const ctx = c.getContext("2d");
+  const nombre = document.getElementById("nombre-usuario").textContent;
+  const acento = localStorage.getItem("tecnologia-v2-acento") || "#1a6dff";
+  const hechas = Object.keys(progreso).length;
+  const proy = Object.keys(proyectosFinales).length;
+
+  ctx.fillStyle = "#0a1e42";
+  ctx.fillRect(0, 0, 900, 500);
+  ctx.fillStyle = acento;
+  ctx.fillRect(0, 0, 900, 18);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 42px sans-serif";
+  ctx.fillText(nombre, 60, 110);
+
+  ctx.fillStyle = "#f5b400";
+  ctx.font = "bold 24px sans-serif";
+  ctx.fillText(`${obtenerNivel(stats.xp)}  •  ${obtenerLiga(stats.xp)}`, 60, 155);
+
+  ctx.fillStyle = "rgba(255,255,255,0.1)";
+  ctx.fillRect(60, 210, 780, 160);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 30px sans-serif";
+  ctx.fillText(`⚡ ${stats.xp} XP`, 100, 275);
+  ctx.fillText(`🔥 Racha: ${stats.racha}d`, 360, 275);
+  ctx.fillText(`📚 ${hechas}/40 lecciones`, 100, 335);
+  ctx.fillText(`🧪 ${proy}/8 proyectos`, 430, 335);
+
+  ctx.fillStyle = "#9aa9c4";
+  ctx.font = "20px sans-serif";
+  ctx.fillText("Tecnología desde Cero • ludaz93.github.io", 60, 445);
+
+  const link = document.createElement("a");
+  link.download = "tarjeta-estudiante.png";
+  link.href = c.toDataURL("image/png");
+  link.click();
+  mostrarToast("🪪 Tarjeta de estudiante descargada");
+}
+
+const backupCard = document.querySelector(".backup-card");
+if (backupCard) {
+  const colorBox = document.createElement("div");
+  colorBox.innerHTML = `
+    <strong style="font-size:13px;">🎨 Color de la app:</strong>
+    <div class="color-dots">
+      ${acentos.map(a => `<button class="color-dot ${a.hex === acentoGuardado ? "active" : ""}" data-hex="${a.hex}" title="${a.nombre}" style="background:${a.hex};" onclick="aplicarAcento('${a.hex}')"></button>`).join("")}
+    </div>
+  `;
+  backupCard.insertBefore(colorBox, backupCard.querySelector(".backup-actions"));
+
+  const btnCard = document.createElement("button");
+  btnCard.className = "btn-primary";
+  btnCard.textContent = "🪪 Descargar Tarjeta PNG";
+  btnCard.addEventListener("click", descargarTarjetaEstudiante);
+  backupCard.querySelector(".backup-actions").prepend(btnCard);
+    }
+
+
