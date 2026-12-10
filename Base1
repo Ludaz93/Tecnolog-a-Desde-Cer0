@@ -1,0 +1,15 @@
+{
+  "name": "Tecnología desde Cero",
+  "short_name": "TechCero",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0a1e42",
+  "theme_color": "#0a1e42",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
