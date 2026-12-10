@@ -1191,6 +1191,110 @@ renderRecursos = function () {
 };
 
 renderInicio();
+
+// === RANKING DE LIGAS Y FIREBASE GLOBAL (REST API) ===
+const FIREBASE_DB_URL = ""; // Ej: "https://tu-app-default-rtdb.firebaseio.com"
+
+function obtenerLiga(xp) {
+  if (xp >= 800) return "💎 Diamante";
+  if (xp >= 400) return "🥇 Oro";
+  if (xp >= 150) return "🥈 Plata";
+  return "🥉 Bronce";
+}
+
+function obtenerUidLocal() {
+  let uid = localStorage.getItem("tecnologia-v2-uid");
+  if (!uid) {
+    uid = "u_" + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem("tecnologia-v2-uid", uid);
+  }
+  return uid;
+}
+
+async function sincronizarFirebase() {
+  if (!FIREBASE_DB_URL) return;
+  const nombre = (document.getElementById("nombre-usuario")?.textContent || "Estudiante").trim();
+  const payload = { nombre, xp: stats.xp, nivel: obtenerNivel(stats.xp) };
+  try {
+    await fetch(`${FIREBASE_DB_URL}/ranking/${obtenerUidLocal()}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {}
+}
+
+async function renderRanking() {
+  const vista = document.getElementById("vista-logros");
+  if (!vista) return;
+  let box = document.getElementById("ranking-card");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "ranking-card";
+    box.className = "card";
+    box.style.marginTop = "20px";
+    const backup = vista.querySelector(".backup-card");
+    if (backup) backup.insertAdjacentElement("beforebegin", box);
+    else vista.appendChild(box);
+  }
+
+  const miNombre = (document.getElementById("nombre-usuario")?.textContent || "Tú").trim();
+  let lista = [
+    { nombre: "Camila R.", xp: 420 },
+    { nombre: "Mateo G.", xp: 260 },
+    { nombre: "Sofía L.", xp: 150 },
+    { nombre: "Andrés P.", xp: 95 },
+    { nombre: "Valeria M.", xp: 40 },
+    { nombre: miNombre + " (Tú)", xp: stats.xp, esTu: true }
+  ];
+
+  let modoTexto = "Liga simulada";
+  if (FIREBASE_DB_URL) {
+    modoTexto = "Global en vivo";
+    await sincronizarFirebase();
+    try {
+      const res = await fetch(`${FIREBASE_DB_URL}/ranking.json`);
+      const data = await res.json();
+      if (data) {
+        const miUid = obtenerUidLocal();
+        lista = Object.entries(data).map(([id, u]) => ({
+          nombre: u.nombre + (id === miUid ? " (Tú)" : ""),
+          xp: Number(u.xp || 0),
+          esTu: id === miUid
+        }));
+      }
+    } catch (e) {}
+  }
+
+  lista.sort((a, b) => b.xp - a.xp);
+  box.innerHTML = `
+    <div class="card-head">
+      <h3>🏆 Ranking • ${obtenerLiga(stats.xp)}</h3>
+      <span class="tag-soft">${modoTexto}</span>
+    </div>
+    <div class="misiones-list">
+      ${lista.slice(0, 10).map((u, i) => `
+        <div class="mision-item ${u.esTu ? "done" : ""}" style="${u.esTu ? "font-weight:700;" : ""}">
+          <span>#${i + 1} ${esc(u.nombre)}</span>
+          <strong>⚡ ${u.xp} XP</strong>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+const _origRenderLogrosRank = renderLogros;
+renderLogros = function () {
+  _origRenderLogrosRank();
+  renderRanking();
+};
+
+const _origSumarXPRank = sumarXP;
+sumarXP = function (cantidad, mensaje) {
+  _origSumarXPRank(cantidad, mensaje);
+  sincronizarFirebase();
+};
+    
     
   
 
