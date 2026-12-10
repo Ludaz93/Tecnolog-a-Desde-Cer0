@@ -803,3 +803,64 @@ renderLogros = function () {
     </div>`;
   }).join("");
 };
+// === DETALLES: AUTOGUARDADO, REINTENTAR QUIZ Y MÁS RECURSOS ===
+let borradoresEditor = JSON.parse(localStorage.getItem("tecnologia-v2-borradores") || "{}");
+
+const _origRenderEstudio = renderEstudio;
+renderEstudio = function () {
+  _origRenderEstudio();
+  const key = moduloActual + "-" + leccionActual;
+  const ed = document.getElementById("codigo-editor");
+  if (ed) {
+    if (borradoresEditor[key]) {
+      ed.value = borradoresEditor[key];
+      actualizarPreview();
+    }
+    ed.addEventListener("input", () => {
+      borradoresEditor[key] = ed.value;
+      localStorage.setItem("tecnologia-v2-borradores", JSON.stringify(borradoresEditor));
+    });
+  }
+
+  const pq = document.getElementById("panel-quiz");
+  if (pq && !document.getElementById("btn-reintentar-quiz")) {
+    const btnR = document.createElement("button");
+    btnR.id = "btn-reintentar-quiz";
+    btnR.className = "btn-secondary";
+    btnR.textContent = "🔄 Reintentar quiz";
+    btnR.addEventListener("click", () => {
+      delete quizParcial[key];
+      renderEstudio();
+      activarSubtab("quiz");
+    });
+    pq.appendChild(btnR);
+  }
+};
+
+recursosData.push(
+  { cat: "UX", titulo: "Botón Táctil Accesible", desc: "Tamaño mínimo cómodo para pulgares en móvil.", code: ".btn {\n  min-height: 44px;\n  padding: 10px 18px;\n  border-radius: 10px;\n}" },
+  { cat: "Datos", titulo: "Leer y Guardar JSON", desc: "Convierte objetos JS para guardarlos en localStorage.", code: "localStorage.setItem('u', JSON.stringify({ xp: 10 }));\nconst u = JSON.parse(localStorage.getItem('u'));" },
+  { cat: "Portafolio", titulo: "Enlace de Contacto Directo", desc: "Permite que te escriban por correo con un toque.", code: "<a href='mailto:tu@correo.com'>Contáctame</a>" }
+);
+
+renderRecursos = function () {
+  const cats = ["Todos", "HTML", "CSS", "JS", "UX", "QA", "Datos", "Portafolio"];
+  document.getElementById("recursos-filtro").innerHTML = cats.map(c =>
+    `<button class="l-pill ${filtroRecurso === c ? "active" : ""}" onclick="filtroRecurso='${c}';renderRecursos();">${c}</button>`
+  ).join("");
+
+  const lista = recursosData.filter(r => filtroRecurso === "Todos" || r.cat === filtroRecurso);
+  document.getElementById("recursos-grid").innerHTML = lista.map((r, idx) => `
+    <div class="card recurso-card">
+      <div class="card-head">
+        <strong>${r.titulo}</strong>
+        <span class="tag-soft">${r.cat}</span>
+      </div>
+      <p class="muted">${r.desc}</p>
+      <pre>${esc(r.code)}</pre>
+      <button class="btn-secondary" onclick="copiarRecurso(${idx})">📋 Copiar código</button>
+    </div>
+  `).join("");
+};
+
+
