@@ -1041,5 +1041,156 @@ renderCursos = function (filtro = "") {
 };
 
 renderInicio();
+// === DESAFÍO CONTRARELOJ 60S, APUNTES POR LECCIÓN Y GLOSARIO ===
+let flashRecord = Number(localStorage.getItem("tecnologia-v2-flash-record") || 0);
+let flashTimer = null;
+let flashTiempo = 60;
+let flashPuntos = 0;
+let flashPool = [];
+let flashActual = null;
+
+function armarPoolFlash() {
+  const lista = [];
+  Object.keys(modulos).forEach(k => {
+    modulos[k].lecciones.forEach(l => {
+      l.quiz.forEach(q => lista.push({ mod: modulos[k].nombre, q }));
+    });
+  });
+  return lista.sort(() => Math.random() - 0.5);
+}
+
+function iniciarFlash() {
+  clearInterval(flashTimer);
+  flashTiempo = 60;
+  flashPuntos = 0;
+  flashPool = armarPoolFlash();
+  siguientePreguntaFlash();
+  flashTimer = setInterval(() => {
+    flashTiempo--;
+    const tEl = document.getElementById("flash-tiempo");
+    if (tEl) tEl.textContent = flashTiempo + "s";
+    if (flashTiempo <= 0) finalizarFlash();
+  }, 1000);
+}
+
+function siguientePreguntaFlash() {
+  if (!flashPool.length) flashPool = armarPoolFlash();
+  flashActual = flashPool.pop();
+  const box = document.getElementById("reto-flash-card");
+  if (!box) return;
+  box.innerHTML = `
+    <div class="card-head">
+      <h2>⚡ Contrareloj (${flashActual.mod})</h2>
+      <span class="tag-gold">⏱ <strong id="flash-tiempo">${flashTiempo}s</strong> • ✔ ${flashPuntos}</span>
+    </div>
+    <p style="margin-bottom:8px;"><strong>${esc(flashActual.q.pregunta)}</strong></p>
+    ${flashActual.q.opciones.map((op, i) => `<button class="quiz-opcion" onclick="responderFlash(${i})">${esc(op)}</button>`).join("")}
+  `;
+}
+
+function responderFlash(idx) {
+  if (!flashActual || flashTiempo <= 0) return;
+  if (idx === flashActual.q.correcta) {
+    flashPuntos++;
+    tocarSonido("ok");
+  } else {
+    tocarSonido("err");
+  }
+  siguientePreguntaFlash();
+}
+
+function finalizarFlash() {
+  clearInterval(flashTimer);
+  if (flashPuntos > flashRecord) {
+    flashRecord = flashPuntos;
+    localStorage.setItem("tecnologia-v2-flash-record", String(flashRecord));
+  }
+  if (flashPuntos > 0) sumarXP(flashPuntos * 2, `⚡ ¡${flashPuntos} aciertos! +${flashPuntos * 2} XP`);
+  renderInicio();
+}
+
+const _origRenderInicioF = renderInicio;
+renderInicio = function () {
+  _origRenderInicioF();
+  const vista = document.getElementById("vista-inicio");
+  if (!vista) return;
+  let box = document.getElementById("reto-flash-card");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "reto-flash-card";
+    box.className = "card";
+    box.style.marginBottom = "18px";
+    const mis = document.getElementById("misiones-card");
+    if (mis) mis.insertAdjacentElement("afterend", box);
+  }
+  if (!flashTimer || flashTiempo <= 0) {
+    box.innerHTML = `
+      <div class="card-head">
+        <h2>⚡ Desafío Contrareloj (60s)</h2>
+        <span class="tag-soft">🏆 Récord: ${flashRecord}</span>
+      </div>
+      <p class="muted" style="margin-bottom:10px;">Responde preguntas aleatorias de los 8 cursos antes que acabe el tiempo (+2 XP por acierto).</p>
+      <button class="btn-primary" onclick="iniciarFlash()">▶ Iniciar Desafío 60s</button>
+    `;
+  }
+};
+
+let apuntesGuardados = JSON.parse(localStorage.getItem("tecnologia-v2-apuntes") || "{}");
+const _origRenderEstudioF = renderEstudio;
+renderEstudio = function () {
+  _origRenderEstudioF();
+  const key = moduloActual + "-" + leccionActual;
+  const pt = document.getElementById("panel-teoria");
+  if (pt && !document.getElementById("apuntes-leccion")) {
+    const div = document.createElement("div");
+    div.style.marginTop = "16px";
+    div.innerHTML = `
+      <strong>📝 Mis Apuntes</strong>
+      <textarea id="apuntes-leccion" class="editor-area" style="min-height:90px;background:var(--surface-2);color:var(--text);" placeholder="Escribe tus notas o resumen de esta lección..."></textarea>
+    `;
+    pt.appendChild(div);
+    const ta = document.getElementById("apuntes-leccion");
+    ta.value = apuntesGuardados[key] || "";
+    ta.addEventListener("input", () => {
+      apuntesGuardados[key] = ta.value;
+      localStorage.setItem("tecnologia-v2-apuntes", JSON.stringify(apuntesGuardados));
+    });
+  }
+};
+
+const glosarioTech = [
+  ["DOM", "Representación en árbol del HTML que JavaScript puede leer y modificar."],
+  ["Flexbox", "Sistema de CSS para alinear elementos en filas o columnas fácilmente."],
+  ["Media Query", "Regla @media en CSS que adapta el diseño al tamaño de pantalla."],
+  ["JSON", "Formato de texto ligero para guardar o intercambiar datos en pares clave-valor."],
+  ["localStorage", "Almacenamiento del navegador que guarda datos sin que se borren al cerrar."],
+  ["Bug", "Error o fallo inesperado en el funcionamiento de una aplicación."],
+  ["MVP", "Producto Mínimo Viable: primera versión funcional con lo esencial."],
+  ["HTML Semántico", "Uso de etiquetas con significado claro (<header>, <main>, <article>)."]
+];
+
+const _origRenderRecursosF = renderRecursos;
+renderRecursos = function () {
+  _origRenderRecursosF();
+  const vr = document.getElementById("vista-recursos");
+  if (!vr) return;
+  let gBox = document.getElementById("glosario-box");
+  if (!gBox) {
+    gBox = document.createElement("div");
+    gBox.id = "glosario-box";
+    gBox.className = "card";
+    gBox.style.marginTop = "18px";
+    vr.appendChild(gBox);
+  }
+  gBox.innerHTML = `
+    <div class="card-head"><h2>📖 Glosario Tech</h2><span class="tag-soft">${glosarioTech.length} términos</span></div>
+    <div class="misiones-list">
+      ${glosarioTech.map(([t, d]) => `<div class="mision-item" style="display:block;"><strong>${t}:</strong> <span class="muted">${d}</span></div>`).join("")}
+    </div>
+  `;
+};
+
+renderInicio();
+    
   
 
