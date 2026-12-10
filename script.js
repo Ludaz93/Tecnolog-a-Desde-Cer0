@@ -65,7 +65,7 @@ const modulos = {
       { titulo: "Métricas Clave", duracion: "12 min", contenido: "Medir porcentajes y rachas te ayuda a tomar decisiones con datos reales.", puntos: ["KPIs claros", "Porcentaje = parte / total * 100", "Visualización"], codigo: "<p>Avance: <strong>75%</strong></p>", actividad: "Muestra un indicador usando <strong> y %.", validador: ["<strong>", "%"], pista: "Pon <strong>75%</strong>.", quiz: [{ pregunta: "Si completaste 10 de 40 lecciones, ¿qué porcentaje llevas?", opciones: ["10%", "25%", "40%", "50%"], correcta: 1 }, { pregunta: "¿Qué es un KPI?", opciones: ["Un lenguaje de programación", "Un indicador clave de rendimiento", "Un tipo de base de datos", "Un error de red"], correcta: 1 }] }
     ]
   },
-    proyecto: {
+      proyecto: {
     nombre: "Proyecto", ico: "🚀", tag: "Módulo 7: Proyecto",
     titulo: "Construye una app real",
     lecciones: [
@@ -88,24 +88,52 @@ const modulos = {
     ]
   }
 };
+const FIREBASE_DB_URL = ""; // Opcional: pega aquí tu URL de Firebase Realtime Database
+
+const coloresModulo = {
+  html: "#ff6b2c", css: "#1a8cff", js: "#e5a000", ux: "#8b5cf6",
+  qa: "#12b76a", datos: "#0891b2", proyecto: "#db2777", portafolio: "#2563eb"
+};
+
 const recursosData = [
   { cat: "HTML", titulo: "Estructura Base HTML5", desc: "Plantilla mínima para cualquier página.", code: "<!DOCTYPE html>\n<html lang='es'>\n<head><title>Mi Web</title></head>\n<body><h1>Hola</h1></body>\n</html>" },
   { cat: "CSS", titulo: "Centrar con Flexbox", desc: "Centra cualquier caja vertical y horizontalmente.", code: ".centro {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}" },
   { cat: "CSS", titulo: "Tarjeta Moderna", desc: "Bordes suaves y sombra elegante.", code: ".card {\n  background: #fff;\n  border-radius: 16px;\n  padding: 16px;\n  box-shadow: 0 8px 24px rgba(0,0,0,0.08);\n}" },
   { cat: "JS", titulo: "Evento de Clic", desc: "Ejecuta código al tocar un botón.", code: "btn.addEventListener('click', () => {\n  alert('¡Clic!');\n});" },
   { cat: "JS", titulo: "Guardar en localStorage", desc: "Guarda y lee datos en el navegador.", code: "localStorage.setItem('clave', 'valor');\nconst dato = localStorage.getItem('clave');" },
-  { cat: "QA", titulo: "Checklist antes de publicar", desc: "Revisa estos 3 puntos en tu celular.", code: "1. ¿Funciona sin scroll horizontal?\n2. ¿Todos los botones responden?\n3. ¿La consola está sin errores?" }
+  { cat: "UX", titulo: "Botón Táctil Accesible", desc: "Tamaño mínimo cómodo para pulgares en móvil.", code: ".btn {\n  min-height: 44px;\n  padding: 10px 18px;\n  border-radius: 10px;\n}" },
+  { cat: "QA", titulo: "Checklist antes de publicar", desc: "Revisa estos 3 puntos en tu celular.", code: "1. ¿Funciona sin scroll horizontal?\n2. ¿Todos los botones responden?\n3. ¿La consola está sin errores?" },
+  { cat: "Datos", titulo: "Leer y Guardar JSON", desc: "Convierte objetos JS para guardarlos en localStorage.", code: "localStorage.setItem('u', JSON.stringify({ xp: 10 }));\nconst u = JSON.parse(localStorage.getItem('u'));" },
+  { cat: "Portafolio", titulo: "Enlace de Contacto Directo", desc: "Permite que te escriban por correo con un toque.", code: "<a href='mailto:tu@correo.com'>Contáctame</a>" }
+];
+
+const glosarioTech = [
+  ["DOM", "Representación en árbol del HTML que JavaScript puede leer y modificar."],
+  ["Flexbox", "Sistema de CSS para alinear elementos en filas o columnas fácilmente."],
+  ["Media Query", "Regla @media en CSS que adapta el diseño al tamaño de pantalla."],
+  ["JSON", "Formato de texto ligero para guardar o intercambiar datos en pares clave-valor."],
+  ["localStorage", "Almacenamiento del navegador que guarda datos sin que se borren al cerrar."],
+  ["Bug", "Error o fallo inesperado en el funcionamiento de una aplicación."],
+  ["MVP", "Producto Mínimo Viable: primera versión funcional con lo esencial."],
+  ["HTML Semántico", "Uso de etiquetas con significado claro (<header>, <main>, <article>)."]
 ];
 
 let moduloActual = "html";
 let leccionActual = 0;
 let filtroRecurso = "Todos";
+let filtroCursoTab = "todos";
 let confirmarReinicio = false;
+let quizParcial = {};
 
 let progreso = JSON.parse(localStorage.getItem("tecnologia-v2-progreso") || "{}");
 let retosCompletados = JSON.parse(localStorage.getItem("tecnologia-v2-retos") || "{}");
 let quizCompletados = JSON.parse(localStorage.getItem("tecnologia-v2-quiz") || "{}");
+let proyectosFinales = JSON.parse(localStorage.getItem("tecnologia-v2-proyectos") || "{}");
+let borradoresEditor = JSON.parse(localStorage.getItem("tecnologia-v2-borradores") || "{}");
+let apuntesGuardados = JSON.parse(localStorage.getItem("tecnologia-v2-apuntes") || "{}");
 let stats = JSON.parse(localStorage.getItem("tecnologia-v2-stats") || '{"xp":0,"racha":1,"ultimoDia":""}');
+let flashRecord = Number(localStorage.getItem("tecnologia-v2-flash-record") || 0);
+let sonidoActivo = localStorage.getItem("tecnologia-v2-sonido") !== "off";
 
 function esc(txt) {
   return String(txt).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -115,6 +143,7 @@ function guardarEstado() {
   localStorage.setItem("tecnologia-v2-progreso", JSON.stringify(progreso));
   localStorage.setItem("tecnologia-v2-retos", JSON.stringify(retosCompletados));
   localStorage.setItem("tecnologia-v2-quiz", JSON.stringify(quizCompletados));
+  localStorage.setItem("tecnologia-v2-proyectos", JSON.stringify(proyectosFinales));
   localStorage.setItem("tecnologia-v2-stats", JSON.stringify(stats));
 }
 
@@ -125,7 +154,6 @@ function cambiarVista(nombre) {
   const btn = document.querySelector('.nav-btn[data-vista="' + nombre + '"]');
   if (vista) vista.classList.add("active");
   if (btn) btn.classList.add("active");
-
   if (nombre === "inicio") renderInicio();
   if (nombre === "cursos") renderCursos();
   if (nombre === "estudio") renderEstudio();
@@ -144,726 +172,7 @@ function actualizarHeaderStats() {
   document.getElementById("badge-xp").textContent = stats.xp;
   document.getElementById("badge-racha").textContent = stats.racha;
   document.getElementById("badge-nivel").textContent = "Nivel: " + obtenerNivel(stats.xp);
-}
-const coloresModulo = {
-  html: "#ff6b2c", css: "#1a8cff", js: "#e5a000", ux: "#8b5cf6",
-  qa: "#12b76a", datos: "#0891b2", proyecto: "#db2777", portafolio: "#2563eb"
-};
-
-function renderInicio() {
-  const total = Object.keys(modulos).length * 5;
-  const hechas = Object.keys(progreso).length;
-  const pct = Math.round((hechas / total) * 100);
-
-  document.getElementById("progreso-porcentaje").textContent = pct + "%";
-  document.getElementById("progreso-texto").textContent = `${hechas} de ${total} lecciones`;
-  document.getElementById("progreso-ring").style.background =
-    `conic-gradient(#f5b400 ${pct * 3.6}deg, rgba(255,255,255,0.2) 0deg)`;
-
-  const mod = modulos[moduloActual];
-  const lec = mod.lecciones[leccionActual];
-  document.getElementById("continuar-card").innerHTML = `
-    <p><strong>${mod.ico} ${mod.nombre}</strong> — ${esc(lec.titulo)}</p>
-    <p class="muted" style="margin:6px 0 12px;">${esc(lec.contenido)}</p>
-    <button class="btn-primary" onclick="abrirEstudio('${moduloActual}', ${leccionActual})">Continuar →</button>
-  `;
-
-  document.getElementById("reto-dia-card").innerHTML = `
-    <p><strong>${esc(lec.actividad)}</strong></p>
-    <p class="muted" style="margin:6px 0 12px;">Valida tu código desde cero para ganar +20 XP.</p>
-    <button class="btn-secondary" onclick="abrirEstudio('${moduloActual}', ${leccionActual}, 'editor')">Ir al editor →</button>
-  `;
-
-  const miniGrid = document.getElementById("inicio-cursos-grid");
-  miniGrid.innerHTML = Object.keys(modulos).map(k => {
-    const m = modulos[k];
-    const col = coloresModulo[k] || "#1a6dff";
-    return `<div class="curso-mini" style="background:linear-gradient(135deg,${col},${col}cc);color:#fff;border:none;" onclick="abrirEstudio('${k}', 0)">
-      <div class="ico">${m.ico}</div>
-      <strong>${m.nombre}</strong>
-      <small style="color:rgba(255,255,255,0.9);">${m.titulo}</small>
-    </div>`;
-  }).join("");
-}
-
-function renderCursos(filtro = "") {
-  const grid = document.getElementById("cursos-grid");
-  const q = filtro.trim().toLowerCase();
-  const keys = Object.keys(modulos).filter(k => {
-    if (!q) return true;
-    const m = modulos[k];
-    return m.nombre.toLowerCase().includes(q) ||
-      m.titulo.toLowerCase().includes(q) ||
-      m.lecciones.some(l => l.titulo.toLowerCase().includes(q) || l.contenido.toLowerCase().includes(q));
-  });
-
-  if (!keys.length) {
-    grid.innerHTML = `<p class="muted">No se encontraron cursos para "${esc(filtro)}".</p>`;
-    return;
-  }
-
-  grid.innerHTML = keys.map(k => {
-    const m = modulos[k];
-    const col = coloresModulo[k] || "#1a6dff";
-    const hechas = m.lecciones.filter((_, i) => progreso[k + "-" + i]).length;
-    const pct = Math.round((hechas / m.lecciones.length) * 100);
-    return `<div class="curso-card" style="border-top:5px solid ${col};">
-      <div class="card-head">
-        <h2>${m.ico} ${m.nombre}</h2>
-        <span class="tag-soft">${hechas}/5</span>
-      </div>
-      <p class="muted">${m.titulo}</p>
-      <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
-      <button class="btn-primary" onclick="abrirEstudio('${k}', 0)">Estudiar →</button>
-    </div>`;
-  }).join("");
-}
-
-function abrirEstudio(modKey, lecIdx = 0, subtab = "teoria") {
-  moduloActual = modKey;
-  leccionActual = lecIdx;
-  cambiarVista("estudio");
-  activarSubtab(subtab);
-}
-
-function activarSubtab(tab) {
-  document.querySelectorAll(".subtab-btn").forEach(b => b.classList.toggle("active", b.dataset.subtab === tab));
-  document.querySelectorAll(".subpanel").forEach(p => p.classList.remove("active"));
-  const panel = document.getElementById("panel-" + tab);
-  if (panel) panel.classList.add("active");
-}
-function renderEstudio() {
-  const mod = modulos[moduloActual];
-  const lec = mod.lecciones[leccionActual];
-  const key = moduloActual + "-" + leccionActual;
-
-  document.getElementById("estudio-modulo-tag").textContent = mod.tag;
-  document.getElementById("estudio-modulo-titulo").textContent = mod.nombre + ": " + lec.titulo;
-
-  document.getElementById("estudio-lecciones-pills").innerHTML = mod.lecciones.map((l, i) => {
-    const done = progreso[moduloActual + "-" + i] ? "done" : "";
-    const active = i === leccionActual ? "active" : "";
-    return `<button class="l-pill ${done} ${active}" onclick="abrirEstudio('${moduloActual}', ${i})">L${i + 1}${done ? " ✔" : ""}</button>`;
-  }).join("");
-
-  document.getElementById("panel-teoria").innerHTML = `
-    <span class="tag-gold">⏱ ${lec.duracion}</span>
-    <p style="margin-top:10px;">${esc(lec.contenido)}</p>
-    <ul class="puntos-list">${lec.puntos.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
-    <details style="margin-top:14px;">
-      <summary style="cursor:pointer;font-weight:700;color:var(--primary);">👀 Ver código de ejemplo</summary>
-      <pre style="background:#0d1526;color:#dce8ff;padding:10px;border-radius:8px;margin-top:8px;overflow-x:auto;font-size:12px;">${esc(lec.codigo)}</pre>
-    </details>
-  `;
-
-  const retoYa = retosCompletados[key];
-  const atajos = ["<h1></h1>", "<p></p>", "<div></div>", "<style></style>", "<script></script>", "{ }", "\"\""];
-  document.getElementById("panel-editor").innerHTML = `
-    <div class="reto-box">
-      <strong>🎯 Reto práctico:</strong> ${esc(lec.actividad)}
-      ${retoYa ? "<span class='tag-soft' style='margin-left:6px;'>✔ Superado</span>" : ""}
-    </div>
-    <div class="quick-tags">
-      ${atajos.map(t => `<button class="q-tag" onclick='insertarTag(${JSON.stringify(t)})'>${esc(t)}</button>`).join("")}
-    </div>
-    <textarea id="codigo-editor" class="editor-area" placeholder="Escribe aquí tu código desde cero..."></textarea>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn-secondary" onclick="actualizarPreview()">▶ Ver resultado</button>
-      <button class="btn-primary" onclick="validarReto()">✔ Verificar reto (+20 XP)</button>
-    </div>
-    <div id="reto-feedback" class="reto-feedback"></div>
-    <iframe id="codigo-preview" class="preview-frame" title="Vista previa"></iframe>
-  `;
-  actualizarPreview();
-
-  document.getElementById("panel-quiz").innerHTML = lec.quiz.map((q, qIdx) => `
-    <div class="quiz-bloque" id="quiz-q-${qIdx}" style="margin-bottom:16px;">
-      <p><strong>${qIdx + 1}. ${esc(q.pregunta)}</strong></p>
-      ${q.opciones.map((op, opIdx) => `<button class="quiz-opcion" onclick="responderQuiz(this, ${qIdx}, ${opIdx})">${esc(op)}</button>`).join("")}
-    </div>
-  `).join("");
-
-  actualizarEstadoEstudio();
-}
-
-function renderRecursos() {
-  const cats = ["Todos", "HTML", "CSS", "JS", "QA"];
-  document.getElementById("recursos-filtro").innerHTML = cats.map(c =>
-    `<button class="l-pill ${filtroRecurso === c ? "active" : ""}" onclick="filtroRecurso='${c}';renderRecursos();">${c}</button>`
-  ).join("");
-
-  const lista = recursosData.filter(r => filtroRecurso === "Todos" || r.cat === filtroRecurso);
-  document.getElementById("recursos-grid").innerHTML = lista.map((r, idx) => `
-    <div class="card recurso-card">
-      <div class="card-head">
-        <strong>${r.titulo}</strong>
-        <span class="tag-soft">${r.cat}</span>
-      </div>
-      <p class="muted">${r.desc}</p>
-      <pre>${esc(r.code)}</pre>
-      <button class="btn-secondary" onclick="copiarRecurso(${idx})">📋 Copiar código</button>
-    </div>
-  `).join("");
-}
-
-let quizParcial = {};
-
-function insertarTag(tag) {
-  const ed = document.getElementById("codigo-editor");
-  if (!ed) return;
-  const ini = ed.selectionStart || 0;
-  const fin = ed.selectionEnd || 0;
-  ed.value = ed.value.slice(0, ini) + tag + ed.value.slice(fin);
-  ed.focus();
-  ed.selectionStart = ed.selectionEnd = ini + tag.length;
-  actualizarPreview();
-}
-
-function actualizarEstadoEstudio() {
-  const key = moduloActual + "-" + leccionActual;
-  const rOk = !!retosCompletados[key];
-  const qOk = !!quizCompletados[key];
-  const reqBox = document.getElementById("estado-requisitos");
-  if (reqBox) {
-    reqBox.innerHTML = `
-      <span class="req-badge ${rOk ? "ok" : ""}">Reto: ${rOk ? "✅ Listo" : "⏳ Pendiente"}</span>
-      <span class="req-badge ${qOk ? "ok" : ""}">Quiz: ${qOk ? "✅ Listo" : "⏳ Pendiente"}</span>
-    `;
-  }
-  const btnComp = document.getElementById("btn-completar-leccion");
-  if (btnComp) btnComp.textContent = progreso[key] ? "✔ Lección completada" : "✔ Completar lección (+25 XP)";
-}
-
-function sumarXP(cantidad, mensaje) {
-  const nivelAntes = obtenerNivel(stats.xp);
-  stats.xp += cantidad;
-  const hoy = new Date().toISOString().slice(0, 10);
-  if (stats.ultimoDia && stats.ultimoDia !== hoy) {
-    const ayer = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-    stats.racha = stats.ultimoDia === ayer ? stats.racha + 1 : 1;
-  }
-  stats.ultimoDia = hoy;
-  guardarEstado();
-  actualizarHeaderStats();
-  lanzarConfeti();
-  const nivelNuevo = obtenerNivel(stats.xp);
-  mostrarToast(nivelNuevo !== nivelAntes ? `🎉 ¡Subiste a ${nivelNuevo}!` : mensaje);
-}
-
-function actualizarPreview() {
-  const ed = document.getElementById("codigo-editor");
-  const frame = document.getElementById("codigo-preview");
-  if (ed && frame) frame.srcdoc = ed.value;
-}
-
-function validarReto() {
-  const ed = document.getElementById("codigo-editor");
-  const fb = document.getElementById("reto-feedback");
-  if (!ed || !fb) return;
-  actualizarPreview();
-
-  const texto = ed.value.trim();
-  if (!texto) {
-    fb.className = "reto-feedback err";
-    fb.textContent = "✏️ El editor está vacío. Escribe tu código primero.";
-    return;
-  }
-
-  const lec = modulos[moduloActual].lecciones[leccionActual];
-  const code = texto.toLowerCase();
-  const faltantes = lec.validador.filter(v => !code.includes(v.toLowerCase()));
-
-  if (faltantes.length === 0) {
-    fb.className = "reto-feedback ok";
-    fb.textContent = "✅ ¡Reto superado! Tu código cumple con todo.";
-    const key = moduloActual + "-" + leccionActual;
-    if (!retosCompletados[key]) {
-      retosCompletados[key] = true;
-      sumarXP(20, "⚡ +20 XP por superar el reto");
-    }
-    actualizarEstadoEstudio();
-  } else {
-    fb.className = "reto-feedback err";
-    fb.textContent = "❌ Aún falta algo. Pista: " + lec.pista;
-  }
-}
-
-function responderQuiz(btn, qIdx, opIdx) {
-  const lec = modulos[moduloActual].lecciones[leccionActual];
-  const key = moduloActual + "-" + leccionActual;
-  const q = lec.quiz[qIdx];
-  const bloque = document.getElementById("quiz-q-" + qIdx);
-  const botones = bloque.querySelectorAll(".quiz-opcion");
-
-  if (opIdx === q.correcta) {
-    botones.forEach(b => b.disabled = true);
-    btn.classList.add("correcta");
-    if (!quizParcial[key]) quizParcial[key] = {};
-    quizParcial[key][qIdx] = true;
-
-    const totalAciertos = Object.keys(quizParcial[key]).length;
-    if (totalAciertos >= lec.quiz.length) {
-      if (!quizCompletados[key]) {
-        quizCompletados[key] = true;
-        sumarXP(15, "✅ ¡Quiz aprobado! +15 XP");
-      } else {
-        mostrarToast("✅ Quiz completado");
-      }
-      actualizarEstadoEstudio();
-    } else {
-      mostrarToast(`✅ ¡Bien! Responde la pregunta ${qIdx === 0 ? 2 : 1}`);
-    }
-  } else {
-    btn.classList.add("incorrecta");
-    btn.disabled = true;
-    mostrarToast("❌ Incorrecto, intenta otra opción");
-  }
-}
-function renderLogros() {
-  const hechas = Object.keys(progreso).length;
-  const retos = Object.keys(retosCompletados).length;
-  const insignias = [
-    { ico: "🌱", titulo: "Primer Paso", desc: "Completa 1 lección", ok: hechas >= 1 },
-    { ico: "⚡", titulo: "Manos al Código", desc: "Supera 3 retos en editor", ok: retos >= 3 },
-    { ico: "🔥", titulo: "Constancia", desc: "Alcanza 150 XP", ok: stats.xp >= 150 },
-    { ico: "👑", titulo: "Graduado", desc: "Completa 20 lecciones", ok: hechas >= 20 }
-  ];
-
-  document.getElementById("logros-badges-grid").innerHTML = insignias.map(b => `
-    <div class="badge-card ${b.ok ? "unlocked" : ""}">
-      <div class="ico">${b.ico}</div>
-      <strong>${b.titulo}</strong>
-      <p class="muted">${b.desc}</p>
-    </div>
-  `).join("");
-
-  document.getElementById("certificados-grid").innerHTML = Object.keys(modulos).map(k => {
-    const m = modulos[k];
-    const comp = m.lecciones.filter((_, i) => progreso[k + "-" + i]).length;
-    const listo = comp === m.lecciones.length;
-    return `<div class="card">
-      <strong>${m.ico} ${m.nombre}</strong>
-      <p class="muted" style="margin:6px 0 10px;">${comp}/5 lecciones</p>
-      ${listo
-        ? `<button class="btn-primary" onclick="descargarCertificado('${k}')">🎓 Descargar PNG</button>`
-        : `<span class="tag-soft">Bloqueado</span>`}
-    </div>`;
-  }).join("");
-}
-
-function descargarCertificado(modKey) {
-  const canvas = document.getElementById("cert-canvas");
-  const ctx = canvas.getContext("2d");
-  const nombre = document.getElementById("nombre-usuario").textContent;
-  const mod = modulos[modKey];
-  const fecha = new Date().toLocaleDateString("es-CO");
-
-  ctx.fillStyle = "#0a1e42";
-  ctx.fillRect(0, 0, 1200, 800);
-  ctx.strokeStyle = "#f5b400";
-  ctx.lineWidth = 14;
-  ctx.strokeRect(36, 36, 1128, 728);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.textAlign = "center";
-  ctx.font = "bold 46px sans-serif";
-  ctx.fillText("CERTIFICADO DE FINALIZACIÓN", 600, 180);
-
-  ctx.fillStyle = "#f5b400";
-  ctx.font = "28px sans-serif";
-  ctx.fillText("Tecnología desde Cero", 600, 240);
-
-  ctx.fillStyle = "#dbe8ff";
-  ctx.font = "26px sans-serif";
-  ctx.fillText("Se otorga el presente reconocimiento a:", 600, 340);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 60px sans-serif";
-  ctx.fillText(nombre, 600, 420);
-
-  ctx.fillStyle = "#dbe8ff";
-  ctx.font = "28px sans-serif";
-  ctx.fillText(`Por completar al 100% el módulo de ${mod.nombre}`, 600, 510);
-
-  ctx.fillStyle = "#9aa9c4";
-  ctx.font = "22px sans-serif";
-  ctx.fillText(`Emitido el ${fecha}`, 600, 650);
-
-  const link = document.createElement("a");
-  link.download = `certificado-${modKey}.png`;
-  link.href = canvas.toDataURL("image/png");
-  link.click();
-  mostrarToast("🎓 Certificado descargado");
-}
-
-function copiarRecurso(idx) {
-  const lista = recursosData.filter(r => filtroRecurso === "Todos" || r.cat === filtroRecurso);
-  if (navigator.clipboard && lista[idx]) {
-    navigator.clipboard.writeText(lista[idx].code);
-    mostrarToast("📋 Código copiado");
-  }
-}
-
-function mostrarToast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 2600);
-}
-
-function lanzarConfeti() {
-  const box = document.getElementById("confetti-box");
-  const colores = ["#f5b400", "#1a6dff", "#12b76a", "#ff5c8a"];
-  for (let i = 0; i < 18; i++) {
-    const p = document.createElement("div");
-    p.className = "confetti-piece";
-    p.style.left = Math.random() * 100 + "%";
-    p.style.background = colores[i % colores.length];
-    box.appendChild(p);
-    setTimeout(() => p.remove(), 1500);
-  }
-}
-
-function aplicarNombre(nombre) {
-  const limpio = (nombre || "").trim() || "Juan David";
-  localStorage.setItem("tecnologia-v2-nombre", limpio);
-  document.getElementById("nombre-usuario").textContent = limpio;
-  document.getElementById("saludo-titulo").textContent = `¡Hola, ${limpio}!`;
-  document.getElementById("avatar-iniciales").textContent = limpio
-    .split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
-}
-
-document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => cambiarVista(b.dataset.vista)));
-document.querySelectorAll(".subtab-btn").forEach(b => b.addEventListener("click", () => activarSubtab(b.dataset.subtab)));
-document.getElementById("btn-hero-continuar").addEventListener("click", () => abrirEstudio(moduloActual, leccionActual));
-document.getElementById("btn-ver-todos-cursos").addEventListener("click", () => cambiarVista("cursos"));
-document.getElementById("btn-volver-cursos").addEventListener("click", () => cambiarVista("cursos"));
-
-document.getElementById("btn-completar-leccion").addEventListener("click", () => {
-  const key = moduloActual + "-" + leccionActual;
-  if (progreso[key]) {
-    mostrarToast("Ya completaste esta lección");
-    return;
-  }
-  if (!retosCompletados[key] || !quizCompletados[key]) {
-    const falta = !retosCompletados[key] && !quizCompletados[key]
-      ? "el Reto del editor y el Quiz"
-      : !retosCompletados[key] ? "el Reto en el Editor" : "el Quiz";
-    mostrarToast("🔒 Primero completa " + falta);
-    return;
-  }
-  progreso[key] = true;
-  sumarXP(25, "✔ Lección completada (+25 XP)");
-  renderEstudio();
-});
-
-document.getElementById("btn-siguiente-leccion").addEventListener("click", () => {
-  const keys = Object.keys(modulos);
-  if (leccionActual < 4) {
-    abrirEstudio(moduloActual, leccionActual + 1);
-  } else {
-    const idxMod = keys.indexOf(moduloActual);
-    const sigMod = keys[(idxMod + 1) % keys.length];
-    abrirEstudio(sigMod, 0);
-  }
-});
-
-document.getElementById("input-buscar").addEventListener("input", e => {
-  cambiarVista("cursos");
-  renderCursos(e.target.value);
-});
-
-document.getElementById("btn-tema").addEventListener("click", () => {
-  const oscuro = document.body.classList.toggle("dark");
-  document.getElementById("btn-tema").textContent = oscuro ? "☀️" : "🌙";
-  localStorage.setItem("tecnologia-v2-tema", oscuro ? "oscuro" : "claro");
-});
-
-const pedirNombre = () => {
-  const nuevo = prompt("Escribe tu nombre:", document.getElementById("nombre-usuario").textContent);
-  if (nuevo !== null) aplicarNombre(nuevo);
-};
-document.getElementById("chip-nombre").addEventListener("click", pedirNombre);
-document.getElementById("btn-editar-nombre").addEventListener("click", pedirNombre);
-
-document.getElementById("btn-exportar").addEventListener("click", () => {
-  const data = btoa(unescape(encodeURIComponent(JSON.stringify({
-    progreso, retosCompletados, quizCompletados, stats,
-    nombre: document.getElementById("nombre-usuario").textContent
-  }))));
-  const area = document.getElementById("backup-area");
-  const inp = document.getElementById("input-backup");
-  area.classList.remove("hidden");
-  inp.value = data;
-  if (navigator.clipboard) navigator.clipboard.writeText(data);
-  mostrarToast("📤 Respaldo copiado y mostrado abajo");
-});
-
-document.getElementById("btn-importar").addEventListener("click", () => {
-  document.getElementById("backup-area").classList.remove("hidden");
-  document.getElementById("input-backup").value = "";
-});
-
-document.getElementById("btn-aplicar-backup").addEventListener("click", () => {
-  try {
-    const raw = document.getElementById("input-backup").value.trim();
-    const obj = JSON.parse(decodeURIComponent(escape(atob(raw))));
-    if (obj.progreso) progreso = obj.progreso;
-    if (obj.retosCompletados) retosCompletados = obj.retosCompletados;
-    if (obj.quizCompletados) quizCompletados = obj.quizCompletados;
-    if (obj.stats) stats = obj.stats;
-    if (obj.nombre) aplicarNombre(obj.nombre);
-    guardarEstado();
-    actualizarHeaderStats();
-    renderLogros();
-    mostrarToast("✅ Respaldo restaurado");
-  } catch (e) {
-    mostrarToast("❌ Código de respaldo inválido");
-  }
-});
-
-document.getElementById("btn-reiniciar").addEventListener("click", function () {
-  if (!confirmarReinicio) {
-    confirmarReinicio = true;
-    this.textContent = "⚠️ Toca otra vez para confirmar";
-    setTimeout(() => { confirmarReinicio = false; this.textContent = "🗑️ Reiniciar todo"; }, 4000);
-    return;
-  }
-  progreso = {}; retosCompletados = {}; quizCompletados = {}; quizParcial = {}; stats = { xp: 0, racha: 1, ultimoDia: "" };
-  guardarEstado(); actualizarHeaderStats(); renderLogros();
-  confirmarReinicio = false; this.textContent = "🗑️ Reiniciar todo";
-  mostrarToast("🗑️ Progreso reiniciado");
-});
-document.getElementById("btn-anterior-leccion").addEventListener("click", () => {
-  const keys = Object.keys(modulos);
-  if (leccionActual > 0) {
-    abrirEstudio(moduloActual, leccionActual - 1);
-  } else {
-    const idxMod = keys.indexOf(moduloActual);
-    const antMod = keys[(idxMod - 1 + keys.length) % keys.length];
-    abrirEstudio(antMod, 4);
-  }
-});
-
-if (localStorage.getItem("tecnologia-v2-tema") === "oscuro") {
-  document.body.classList.add("dark");
-  document.getElementById("btn-tema").textContent = "☀️";
-}
-aplicarNombre(localStorage.getItem("tecnologia-v2-nombre") || "Juan David");
-actualizarHeaderStats();
-renderInicio();
-// === SONIDOS (Web Audio API) ===
-let sonidoActivo = localStorage.getItem("tecnologia-v2-sonido") !== "off";
-const btnSonido = document.getElementById("btn-sonido");
-if (btnSonido) {
-  btnSonido.textContent = sonidoActivo ? "🔊" : "🔇";
-  btnSonido.addEventListener("click", () => {
-    sonidoActivo = !sonidoActivo;
-    btnSonido.textContent = sonidoActivo ? "🔊" : "🔇";
-    localStorage.setItem("tecnologia-v2-sonido", sonidoActivo ? "on" : "off");
-  });
-}
-
-function tocarSonido(tipo) {
-  if (!sonidoActivo) return;
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.type = tipo === "err" ? "sawtooth" : "sine";
-    osc.frequency.setValueAtTime(tipo === "err" ? 210 : 580, ctx.currentTime);
-    if (tipo !== "err") osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
-    gain.gain.setValueAtTime(0.08, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.19);
-  } catch (e) {}
-}
-
-const _origSumarXP = sumarXP;
-sumarXP = function (cantidad, mensaje) {
-  tocarSonido("ok");
-  _origSumarXP(cantidad, mensaje);
-};
-
-const _origQuiz = responderQuiz;
-responderQuiz = function (btn, qIdx, opIdx) {
-  _origQuiz(btn, qIdx, opIdx);
-  if (btn.classList.contains("incorrecta")) tocarSonido("err");
-  else if (btn.classList.contains("correcta")) tocarSonido("ok");
-};
-
-// === PLAYGROUND LIBRE ===
-const pgEd = document.getElementById("pg-editor");
-const pgPrev = document.getElementById("pg-preview");
-if (pgEd && pgPrev) {
-  pgEd.value = localStorage.getItem("tecnologia-v2-playground") || "<h1>Hola Playground</h1>\n<style>h1{color:#1a6dff;}</style>";
-  pgPrev.srcdoc = pgEd.value;
-  document.getElementById("pg-run").addEventListener("click", () => {
-    pgPrev.srcdoc = pgEd.value;
-  });
-  document.getElementById("pg-save").addEventListener("click", () => {
-    localStorage.setItem("tecnologia-v2-playground", pgEd.value);
-    pgPrev.srcdoc = pgEd.value;
-    tocarSonido("ok");
-    mostrarToast("💾 Playground guardado");
-  });
-  document.getElementById("pg-clear").addEventListener("click", () => {
-    pgEd.value = "";
-    pgPrev.srcdoc = "";
-  });
-}
-// === PROYECTO INTEGRADOR POR MÓDULO ===
-let proyectosFinales = JSON.parse(localStorage.getItem("tecnologia-v2-proyectos") || "{}");
-
-const proyectosModulo = {
-  html: { reto: "Crea una mini página con <header>, <h1>, <ul>, <li> y <a>.", reqs: ["<header>", "<h1>", "<ul>", "<li>", "<a"], pista: "Usa header, h1, lista ul/li y enlace a." },
-  css: { reto: "Crea un <style> con display:flex, gap, padding y border-radius.", reqs: ["<style>", "flex", "gap:", "padding:", "border-radius:"], pista: "Combina flexbox, padding y border-radius en <style>." },
-  js: { reto: "Crea un <script> con const, una function, un if y getElementById.", reqs: ["<script>", "const ", "function", "if", "getElementById"], pista: "Une variables, función, condición y DOM." },
-  ux: { reto: "Crea un título <h2> y 2 <button> con background, color y min-height:44px.", reqs: ["<h2>", "<button", "background", "color", "44px"], pista: "Cuida jerarquía, contraste y tamaño táctil." },
-  qa: { reto: "Crea un <form> con <input required>, <h3> de reporte y console.log.", reqs: ["<form>", "required", "<h3>", "console.log"], pista: "Une validación HTML, reporte y consola." },
-  datos: { reto: "Crea una <table> y un <script> con JSON.stringify y localStorage.", reqs: ["<table>", "<script>", "JSON.stringify", "localStorage"], pista: "Combina tabla HTML con JSON y localStorage." },
-  proyecto: { reto: "Crea una tarjeta <div> con <h3>, <p> y <button onclick='...'>.", reqs: ["<div", "<h3>", "<p>", "<button", "onclick"], pista: "Tarjeta completa con acción al clic." },
-  portafolio: { reto: "Crea un <article> con <h1>, <p>, <span> y <a href='mailto:...'>.", reqs: ["<article>", "<h1>", "<p>", "<span>", "mailto:"], pista: "Presentación, proyecto, skills y contacto." }
-};
-
-function abrirProyectoFinal(modKey) {
-  const box = document.getElementById("proyecto-final-box");
-  const p = proyectosModulo[modKey];
-  const m = modulos[modKey];
-  box.innerHTML = `
-    <div class="card" style="margin-bottom:16px;border:2px solid var(--gold);">
-      <div class="card-head">
-        <h3>🧪 Proyecto Final: ${m.ico} ${m.nombre}</h3>
-        <span class="tag-gold">+50 XP</span>
-      </div>
-      <p style="margin-bottom:8px;">${esc(p.reto)}</p>
-      <textarea id="pf-editor" class="editor-area" placeholder="Escribe aquí tu proyecto integrador..."></textarea>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn-primary" onclick="validarProyectoFinal('${modKey}')">✔ Entregar Proyecto</button>
-        <button class="btn-secondary" onclick="document.getElementById('proyecto-final-box').innerHTML=''">Cerrar</button>
-      </div>
-      <div id="pf-feedback" class="reto-feedback"></div>
-    </div>
-  `;
-}
-
-function validarProyectoFinal(modKey) {
-  const ed = document.getElementById("pf-editor");
-  const fb = document.getElementById("pf-feedback");
-  const p = proyectosModulo[modKey];
-  const code = (ed ? ed.value : "").toLowerCase();
-  const faltan = p.reqs.filter(r => !code.includes(r.toLowerCase()));
-
-  if (faltan.length === 0) {
-    proyectosFinales[modKey] = true;
-    localStorage.setItem("tecnologia-v2-proyectos", JSON.stringify(proyectosFinales));
-    sumarXP(50, "🎓 ¡Proyecto aprobado! Certificado desbloqueado (+50 XP)");
-    document.getElementById("proyecto-final-box").innerHTML = "";
-    renderLogros();
-  } else {
-    tocarSonido("err");
-    fb.className = "reto-feedback err";
-    fb.textContent = "❌ Aún falta algo. Pista: " + p.pista;
-  }
-}
-
-renderLogros = function () {
-  const hechas = Object.keys(progreso).length;
-  const retos = Object.keys(retosCompletados).length;
-  const insignias = [
-    { ico: "🌱", titulo: "Primer Paso", desc: "Completa 1 lección", ok: hechas >= 1 },
-    { ico: "⚡", titulo: "Manos al Código", desc: "Supera 3 retos en editor", ok: retos >= 3 },
-    { ico: "🔥", titulo: "Constancia", desc: "Alcanza 150 XP", ok: stats.xp >= 150 },
-    { ico: "👑", titulo: "Graduado", desc: "Completa 20 lecciones", ok: hechas >= 20 }
-  ];
-
-  document.getElementById("logros-badges-grid").innerHTML = insignias.map(b => `
-    <div class="badge-card ${b.ok ? "unlocked" : ""}">
-      <div class="ico">${b.ico}</div>
-      <strong>${b.titulo}</strong>
-      <p class="muted">${b.desc}</p>
-    </div>
-  `).join("");
-
-  document.getElementById("certificados-grid").innerHTML = Object.keys(modulos).map(k => {
-    const m = modulos[k];
-    const comp = m.lecciones.filter((_, i) => progreso[k + "-" + i]).length;
-    const listo = comp === m.lecciones.length;
-    const proyOk = !!proyectosFinales[k];
-    let accion = `<span class="tag-soft">Completa 5/5 lecciones</span>`;
-    if (listo && !proyOk) accion = `<button class="btn-secondary" onclick="abrirProyectoFinal('${k}')">🧪 Hacer Proyecto Final</button>`;
-    if (listo && proyOk) accion = `<button class="btn-primary" onclick="descargarCertificado('${k}')">🎓 Descargar PNG</button>`;
-    return `<div class="card">
-      <strong>${m.ico} ${m.nombre}</strong>
-      <p class="muted" style="margin:6px 0 10px;">${comp}/5 lecciones ${proyOk ? "• Proyecto ✔" : ""}</p>
-      ${accion}
-    </div>`;
-  }).join("");
-};
-// === DETALLES: AUTOGUARDADO, REINTENTAR QUIZ Y MÁS RECURSOS ===
-let borradoresEditor = JSON.parse(localStorage.getItem("tecnologia-v2-borradores") || "{}");
-
-const _origRenderEstudio = renderEstudio;
-renderEstudio = function () {
-  _origRenderEstudio();
-  const key = moduloActual + "-" + leccionActual;
-  const ed = document.getElementById("codigo-editor");
-  if (ed) {
-    if (borradoresEditor[key]) {
-      ed.value = borradoresEditor[key];
-      actualizarPreview();
-    }
-    ed.addEventListener("input", () => {
-      borradoresEditor[key] = ed.value;
-      localStorage.setItem("tecnologia-v2-borradores", JSON.stringify(borradoresEditor));
-    });
-  }
-
-  const pq = document.getElementById("panel-quiz");
-  if (pq && !document.getElementById("btn-reintentar-quiz")) {
-    const btnR = document.createElement("button");
-    btnR.id = "btn-reintentar-quiz";
-    btnR.className = "btn-secondary";
-    btnR.textContent = "🔄 Reintentar quiz";
-    btnR.addEventListener("click", () => {
-      delete quizParcial[key];
-      renderEstudio();
-      activarSubtab("quiz");
-    });
-    pq.appendChild(btnR);
-  }
-};
-
-recursosData.push(
-  { cat: "UX", titulo: "Botón Táctil Accesible", desc: "Tamaño mínimo cómodo para pulgares en móvil.", code: ".btn {\n  min-height: 44px;\n  padding: 10px 18px;\n  border-radius: 10px;\n}" },
-  { cat: "Datos", titulo: "Leer y Guardar JSON", desc: "Convierte objetos JS para guardarlos en localStorage.", code: "localStorage.setItem('u', JSON.stringify({ xp: 10 }));\nconst u = JSON.parse(localStorage.getItem('u'));" },
-  { cat: "Portafolio", titulo: "Enlace de Contacto Directo", desc: "Permite que te escriban por correo con un toque.", code: "<a href='mailto:tu@correo.com'>Contáctame</a>" }
-);
-
-renderRecursos = function () {
-  const cats = ["Todos", "HTML", "CSS", "JS", "UX", "QA", "Datos", "Portafolio"];
-  document.getElementById("recursos-filtro").innerHTML = cats.map(c =>
-    `<button class="l-pill ${filtroRecurso === c ? "active" : ""}" onclick="filtroRecurso='${c}';renderRecursos();">${c}</button>`
-  ).join("");
-
-  const lista = recursosData.filter(r => filtroRecurso === "Todos" || r.cat === filtroRecurso);
-  document.getElementById("recursos-grid").innerHTML = lista.map((r, idx) => `
-    <div class="card recurso-card">
-      <div class="card-head">
-        <strong>${r.titulo}</strong>
-        <span class="tag-soft">${r.cat}</span>
-      </div>
-      <p class="muted">${r.desc}</p>
-      <pre>${esc(r.code)}</pre>
-      <button class="btn-secondary" onclick="copiarRecurso(${idx})">📋 Copiar código</button>
-    </div>
-  `).join("");
-};
-// === NIVEL XP, MISIONES DIARIAS, PISTAS EN QUIZ Y FILTROS DE CURSOS ===
-let filtroCursoTab = "todos";
+                                  }
 const hoyFecha = () => new Date().toISOString().slice(0, 10);
 
 function cargarMisiones() {
@@ -892,19 +201,23 @@ function reclamarBonoMisiones() {
   }
 }
 
-const _origRenderInicioM = renderInicio;
-renderInicio = function () {
-  _origRenderInicioM();
-  const vista = document.getElementById("vista-inicio");
-  if (!vista) return;
+function renderInicio() {
+  const total = Object.keys(modulos).length * 5;
+  const hechas = Object.keys(progreso).length;
+  const pct = Math.round((hechas / total) * 100);
 
+  document.getElementById("progreso-porcentaje").textContent = pct + "%";
+  document.getElementById("progreso-texto").textContent = `${hechas} de ${total} lecciones`;
+  document.getElementById("progreso-ring").style.background =
+    `conic-gradient(#f5b400 ${pct * 3.6}deg, rgba(255,255,255,0.2) 0deg)`;
+
+  const vista = document.getElementById("vista-inicio");
   let nivelBox = document.getElementById("nivel-barra-box");
   if (!nivelBox) {
     nivelBox = document.createElement("div");
     nivelBox.id = "nivel-barra-box";
     nivelBox.className = "nivel-box";
-    const hero = vista.querySelector(".hero-card");
-    if (hero) hero.insertAdjacentElement("afterend", nivelBox);
+    vista.querySelector(".hero-card").insertAdjacentElement("afterend", nivelBox);
   }
   const r = infoRango(stats.xp);
   nivelBox.innerHTML = `
@@ -915,21 +228,31 @@ renderInicio = function () {
     <div class="bar-bg"><div class="bar-fill" style="width:${r.pct}%;background:var(--gold);"></div></div>
   `;
 
+  const mod = modulos[moduloActual];
+  const lec = mod.lecciones[leccionActual];
+  document.getElementById("continuar-card").innerHTML = `
+    <p><strong>${mod.ico} ${mod.nombre}</strong> — ${esc(lec.titulo)}</p>
+    <p class="muted" style="margin:6px 0 12px;">${esc(lec.contenido)}</p>
+    <button class="btn-primary" onclick="abrirEstudio('${moduloActual}', ${leccionActual})">Continuar →</button>
+  `;
+
+  document.getElementById("reto-dia-card").innerHTML = `
+    <p><strong>${esc(lec.actividad)}</strong></p>
+    <p class="muted" style="margin:6px 0 12px;">Valida tu código desde cero para ganar +20 XP.</p>
+    <button class="btn-secondary" onclick="abrirEstudio('${moduloActual}', ${leccionActual}, 'editor')">Ir al editor →</button>
+  `;
+
   let misBox = document.getElementById("misiones-card");
   if (!misBox) {
     misBox = document.createElement("div");
     misBox.id = "misiones-card";
     misBox.className = "card";
     misBox.style.marginBottom = "18px";
-    const grid2 = vista.querySelector(".grid-2");
-    if (grid2) grid2.insertAdjacentElement("afterend", misBox);
+    vista.querySelector(".grid-2").insertAdjacentElement("afterend", misBox);
   }
   const listas = misionesHoy.reto && misionesHoy.quiz && misionesHoy.leccion;
   misBox.innerHTML = `
-    <div class="card-head">
-      <h2>🎯 Misiones de Hoy</h2>
-      <span class="tag-gold">+30 XP extra</span>
-    </div>
+    <div class="card-head"><h2>🎯 Misiones de Hoy</h2><span class="tag-gold">+30 XP extra</span></div>
     <div class="misiones-list">
       <div class="mision-item ${misionesHoy.reto ? "done" : ""}"><span>💻 Supera 1 reto en el editor</span><strong>${misionesHoy.reto ? "✅" : "⏳"}</strong></div>
       <div class="mision-item ${misionesHoy.quiz ? "done" : ""}"><span>✅ Acerta 1 pregunta de Quiz</span><strong>${misionesHoy.quiz ? "✅" : "⏳"}</strong></div>
@@ -939,53 +262,37 @@ renderInicio = function () {
       ? `<span class="tag-soft">✔ Bono de hoy reclamado</span>`
       : `<button class="btn-primary" ${listas ? "" : "disabled style='opacity:0.5;cursor:not-allowed;'"} onclick="reclamarBonoMisiones()">🎁 Reclamar +30 XP</button>`}
   `;
-};
 
-const _origValidarRetoM = validarReto;
-validarReto = function () {
-  _origValidarRetoM();
-  const fb = document.getElementById("reto-feedback");
-  if (fb && fb.classList.contains("ok") && !misionesHoy.reto) {
-    misionesHoy.reto = true;
-    guardarMisiones();
+  let flashBox = document.getElementById("reto-flash-card");
+  if (!flashBox) {
+    flashBox = document.createElement("div");
+    flashBox.id = "reto-flash-card";
+    flashBox.className = "card";
+    flashBox.style.marginBottom = "18px";
+    misBox.insertAdjacentElement("afterend", flashBox);
   }
-};
+  if (!flashTimer || flashTiempo <= 0) {
+    flashBox.innerHTML = `
+      <div class="card-head"><h2>⚡ Desafío Contrareloj (60s)</h2><span class="tag-soft">🏆 Récord: ${flashRecord}</span></div>
+      <p class="muted" style="margin-bottom:10px;">Responde preguntas aleatorias de los 8 cursos antes que acabe el tiempo (+2 XP por acierto).</p>
+      <button class="btn-primary" onclick="iniciarFlash()">▶ Iniciar Desafío 60s</button>
+    `;
+  }
 
-const _origResponderQuizM = responderQuiz;
-responderQuiz = function (btn, qIdx, opIdx) {
-  _origResponderQuizM(btn, qIdx, opIdx);
-  if (btn.classList.contains("correcta") && !misionesHoy.quiz) {
-    misionesHoy.quiz = true;
-    guardarMisiones();
-  }
-  if (btn.classList.contains("incorrecta")) {
-    const bloque = document.getElementById("quiz-q-" + qIdx);
-    const lec = modulos[moduloActual].lecciones[leccionActual];
-    if (bloque && !bloque.querySelector(".quiz-pista")) {
-      const p = document.createElement("p");
-      p.className = "quiz-pista";
-      p.textContent = "💡 Pista: " + lec.contenido;
-      bloque.appendChild(p);
-    }
-  }
-};
+  document.getElementById("inicio-cursos-grid").innerHTML = Object.keys(modulos).map(k => {
+    const m = modulos[k];
+    const col = coloresModulo[k] || "#1a6dff";
+    return `<div class="curso-mini" style="background:linear-gradient(135deg,${col},${col}cc);color:#fff;border:none;" onclick="abrirEstudio('${k}', 0)">
+      <div class="ico">${m.ico}</div><strong>${m.nombre}</strong>
+      <small style="color:rgba(255,255,255,0.9);">${m.titulo}</small>
+    </div>`;
+  }).join("");
+}
 
-document.getElementById("btn-completar-leccion").addEventListener("click", () => {
-  const key = moduloActual + "-" + leccionActual;
-  if (progreso[key] && !misionesHoy.leccion) {
-    misionesHoy.leccion = true;
-    guardarMisiones();
-  }
-});
-
-renderCursos = function (filtro = "") {
+function renderCursos(filtro = "") {
   const grid = document.getElementById("cursos-grid");
-  const vista = document.getElementById("vista-cursos");
-  if (!grid || !vista) return;
-
   const totalHechas = Object.keys(progreso).length;
-  const totalProy = typeof proyectosFinales !== "undefined" ? Object.keys(proyectosFinales).length : 0;
-
+  const totalProy = Object.keys(proyectosFinales).length;
   let statsBar = document.getElementById("cursos-stats-bar");
   if (!statsBar) {
     statsBar = document.createElement("div");
@@ -993,10 +300,7 @@ renderCursos = function (filtro = "") {
     grid.insertAdjacentElement("beforebegin", statsBar);
   }
   statsBar.innerHTML = `
-    <div class="cursos-stats">
-      <span>📚 Lecciones: ${totalHechas}/40</span>
-      <span>🧪 Proyectos finales: ${totalProy}/8</span>
-    </div>
+    <div class="cursos-stats"><span>📚 Lecciones: ${totalHechas}/40</span><span>🧪 Proyectos finales: ${totalProy}/8</span></div>
     <div class="recursos-filtros">
       ${[["todos","Todos"],["encurso","En curso"],["completados","Completados"],["nuevos","Sin empezar"]].map(([id, txt]) =>
         `<button class="l-pill ${filtroCursoTab === id ? "active" : ""}" onclick="filtroCursoTab='${id}';renderCursos();">${txt}</button>`
@@ -1029,32 +333,289 @@ renderCursos = function (filtro = "") {
     const hechas = m.lecciones.filter((_, i) => progreso[k + "-" + i]).length;
     const pct = Math.round((hechas / m.lecciones.length) * 100);
     return `<div class="curso-card" style="border-top:5px solid ${col};">
-      <div class="card-head">
-        <h2>${m.ico} ${m.nombre}</h2>
-        <span class="tag-soft">${hechas}/5</span>
-      </div>
+      <div class="card-head"><h2>${m.ico} ${m.nombre}</h2><span class="tag-soft">${hechas}/5</span></div>
       <p class="muted">${m.titulo}</p>
       <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
       <button class="btn-primary" onclick="abrirEstudio('${k}', 0)">Estudiar →</button>
     </div>`;
   }).join("");
-};
+}
 
-renderInicio();
-// === DESAFÍO CONTRARELOJ 60S, APUNTES POR LECCIÓN Y GLOSARIO ===
-let flashRecord = Number(localStorage.getItem("tecnologia-v2-flash-record") || 0);
-let flashTimer = null;
+function abrirEstudio(modKey, lecIdx = 0, subtab = "teoria") {
+  moduloActual = modKey;
+  leccionActual = lecIdx;
+  cambiarVista("estudio");
+  activarSubtab(subtab);
+}
+
+function activarSubtab(tab) {
+  document.querySelectorAll(".subtab-btn").forEach(b => b.classList.toggle("active", b.dataset.subtab === tab));
+  document.querySelectorAll(".subpanel").forEach(p => p.classList.remove("active"));
+  const panel = document.getElementById("panel-" + tab);
+  if (panel) panel.classList.add("active");
+          }
+function renderEstudio() {
+  const mod = modulos[moduloActual];
+  const lec = mod.lecciones[leccionActual];
+  const key = moduloActual + "-" + leccionActual;
+
+  document.getElementById("estudio-modulo-tag").textContent = mod.tag;
+  document.getElementById("estudio-modulo-titulo").textContent = mod.nombre + ": " + lec.titulo;
+
+  document.getElementById("estudio-lecciones-pills").innerHTML = mod.lecciones.map((l, i) => {
+    const done = progreso[moduloActual + "-" + i] ? "done" : "";
+    const active = i === leccionActual ? "active" : "";
+    return `<button class="l-pill ${done} ${active}" onclick="abrirEstudio('${moduloActual}', ${i})">L${i + 1}${done ? " ✔" : ""}</button>`;
+  }).join("");
+
+  document.getElementById("panel-teoria").innerHTML = `
+    <span class="tag-gold">⏱ ${lec.duracion}</span>
+    <p style="margin-top:10px;">${esc(lec.contenido)}</p>
+    <ul class="puntos-list">${lec.puntos.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+    <details style="margin-top:14px;">
+      <summary style="cursor:pointer;font-weight:700;color:var(--primary);">👀 Ver código de ejemplo</summary>
+      <pre style="background:#0d1526;color:#dce8ff;padding:10px;border-radius:8px;margin-top:8px;overflow-x:auto;font-size:12px;">${esc(lec.codigo)}</pre>
+    </details>
+    <div style="margin-top:16px;">
+      <strong>📝 Mis Apuntes</strong>
+      <textarea id="apuntes-leccion" class="editor-area" style="min-height:90px;background:var(--surface-2);color:var(--text);" placeholder="Escribe tus notas o resumen de esta lección..."></textarea>
+    </div>
+  `;
+  const taApuntes = document.getElementById("apuntes-leccion");
+  taApuntes.value = apuntesGuardados[key] || "";
+  taApuntes.addEventListener("input", () => {
+    apuntesGuardados[key] = taApuntes.value;
+    localStorage.setItem("tecnologia-v2-apuntes", JSON.stringify(apuntesGuardados));
+  });
+
+  const retoYa = retosCompletados[key];
+  const atajos = ["<h1></h1>", "<p></p>", "<div></div>", "<style></style>", "<script></script>", "{ }", "\"\""];
+  document.getElementById("panel-editor").innerHTML = `
+    <div class="reto-box">
+      <strong>🎯 Reto práctico:</strong> ${esc(lec.actividad)}
+      ${retoYa ? "<span class='tag-soft' style='margin-left:6px;'>✔ Superado</span>" : ""}
+    </div>
+    <div class="quick-tags">
+      ${atajos.map(t => `<button class="q-tag" onclick='insertarTag(${JSON.stringify(t)})'>${esc(t)}</button>`).join("")}
+    </div>
+    <textarea id="codigo-editor" class="editor-area" placeholder="Escribe aquí tu código desde cero..."></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-secondary" onclick="actualizarPreview()">▶ Ver resultado</button>
+      <button class="btn-primary" onclick="validarReto()">✔ Verificar reto (+20 XP)</button>
+    </div>
+    <div id="reto-feedback" class="reto-feedback"></div>
+    <iframe id="codigo-preview" class="preview-frame" title="Vista previa"></iframe>
+  `;
+  const ed = document.getElementById("codigo-editor");
+  if (borradoresEditor[key]) ed.value = borradoresEditor[key];
+  ed.addEventListener("input", () => {
+    borradoresEditor[key] = ed.value;
+    localStorage.setItem("tecnologia-v2-borradores", JSON.stringify(borradoresEditor));
+  });
+  actualizarPreview();
+
+  document.getElementById("panel-quiz").innerHTML = lec.quiz.map((q, qIdx) => `
+    <div class="quiz-bloque" id="quiz-q-${qIdx}" style="margin-bottom:16px;">
+      <p><strong>${qIdx + 1}. ${esc(q.pregunta)}</strong></p>
+      ${q.opciones.map((op, opIdx) => `<button class="quiz-opcion" onclick="responderQuiz(this, ${qIdx}, ${opIdx})">${esc(op)}</button>`).join("")}
+    </div>
+  `).join("") + `<button id="btn-reintentar-quiz" class="btn-secondary">🔄 Reintentar quiz</button>`;
+
+  document.getElementById("btn-reintentar-quiz").addEventListener("click", () => {
+    delete quizParcial[key];
+    renderEstudio();
+    activarSubtab("quiz");
+  });
+
+  actualizarEstadoEstudio();
+}
+
+function renderRecursos() {
+  const cats = ["Todos", "HTML", "CSS", "JS", "UX", "QA", "Datos", "Portafolio"];
+  document.getElementById("recursos-filtro").innerHTML = cats.map(c =>
+    `<button class="l-pill ${filtroRecurso === c ? "active" : ""}" onclick="filtroRecurso='${c}';renderRecursos();">${c}</button>`
+  ).join("");
+
+  const lista = recursosData.filter(r => filtroRecurso === "Todos" || r.cat === filtroRecurso);
+  document.getElementById("recursos-grid").innerHTML = lista.map((r, idx) => `
+    <div class="card recurso-card">
+      <div class="card-head"><strong>${r.titulo}</strong><span class="tag-soft">${r.cat}</span></div>
+      <p class="muted">${r.desc}</p>
+      <pre>${esc(r.code)}</pre>
+      <button class="btn-secondary" onclick="copiarRecurso(${idx})">📋 Copiar código</button>
+    </div>
+  `).join("");
+
+  const vr = document.getElementById("vista-recursos");
+  let gBox = document.getElementById("glosario-box");
+  if (!gBox) {
+    gBox = document.createElement("div");
+    gBox.id = "glosario-box";
+    gBox.className = "card";
+    gBox.style.marginTop = "18px";
+    vr.appendChild(gBox);
+  }
+  gBox.innerHTML = `
+    <div class="card-head"><h2>📖 Glosario Tech</h2><span class="tag-soft">${glosarioTech.length} términos</span></div>
+    <div class="misiones-list">
+      ${glosarioTech.map(([t, d]) => `<div class="mision-item" style="display:block;"><strong>${t}:</strong> <span class="muted">${d}</span></div>`).join("")}
+    </div>
+  `;
+ let flashTimer = null;
 let flashTiempo = 60;
 let flashPuntos = 0;
 let flashPool = [];
 let flashActual = null;
 
+function tocarSonido(tipo) {
+  if (!sonidoActivo) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = tipo === "err" ? "sawtooth" : "sine";
+    osc.frequency.setValueAtTime(tipo === "err" ? 210 : 580, ctx.currentTime);
+    if (tipo !== "err") osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.19);
+  } catch (e) {}
+}
+
+function insertarTag(tag) {
+  const ed = document.getElementById("codigo-editor");
+  if (!ed) return;
+  const ini = ed.selectionStart || 0;
+  const fin = ed.selectionEnd || 0;
+  ed.value = ed.value.slice(0, ini) + tag + ed.value.slice(fin);
+  ed.focus();
+  ed.selectionStart = ed.selectionEnd = ini + tag.length;
+  actualizarPreview();
+}
+
+function actualizarEstadoEstudio() {
+  const key = moduloActual + "-" + leccionActual;
+  const rOk = !!retosCompletados[key];
+  const qOk = !!quizCompletados[key];
+  const reqBox = document.getElementById("estado-requisitos");
+  if (reqBox) {
+    reqBox.innerHTML = `
+      <span class="req-badge ${rOk ? "ok" : ""}">Reto: ${rOk ? "✅ Listo" : "⏳ Pendiente"}</span>
+      <span class="req-badge ${qOk ? "ok" : ""}">Quiz: ${qOk ? "✅ Listo" : "⏳ Pendiente"}</span>
+    `;
+  }
+  const btnComp = document.getElementById("btn-completar-leccion");
+  if (btnComp) btnComp.textContent = progreso[key] ? "✔ Lección completada" : "✔ Completar lección (+25 XP)";
+}
+
+function sumarXP(cantidad, mensaje) {
+  tocarSonido("ok");
+  const nivelAntes = obtenerNivel(stats.xp);
+  stats.xp += cantidad;
+  const hoy = hoyFecha();
+  if (stats.ultimoDia && stats.ultimoDia !== hoy) {
+    const ayer = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    stats.racha = stats.ultimoDia === ayer ? stats.racha + 1 : 1;
+  }
+  stats.ultimoDia = hoy;
+  guardarEstado();
+  actualizarHeaderStats();
+  lanzarConfeti();
+  sincronizarFirebase();
+  const nivelNuevo = obtenerNivel(stats.xp);
+  mostrarToast(nivelNuevo !== nivelAntes ? `🎉 ¡Subiste a ${nivelNuevo}!` : mensaje);
+}
+
+function actualizarPreview() {
+  const ed = document.getElementById("codigo-editor");
+  const frame = document.getElementById("codigo-preview");
+  if (ed && frame) frame.srcdoc = ed.value;
+}
+
+function validarReto() {
+  const ed = document.getElementById("codigo-editor");
+  const fb = document.getElementById("reto-feedback");
+  if (!ed || !fb) return;
+  actualizarPreview();
+
+  const texto = ed.value.trim();
+  if (!texto) {
+    tocarSonido("err");
+    fb.className = "reto-feedback err";
+    fb.textContent = "✏️ El editor está vacío. Escribe tu código primero.";
+    return;
+  }
+
+  const lec = modulos[moduloActual].lecciones[leccionActual];
+  const code = texto.toLowerCase();
+  const faltantes = lec.validador.filter(v => !code.includes(v.toLowerCase()));
+
+  if (faltantes.length === 0) {
+    fb.className = "reto-feedback ok";
+    fb.textContent = "✅ ¡Reto superado! Tu código cumple con todo.";
+    if (!misionesHoy.reto) { misionesHoy.reto = true; guardarMisiones(); }
+    const key = moduloActual + "-" + leccionActual;
+    if (!retosCompletados[key]) {
+      retosCompletados[key] = true;
+      sumarXP(20, "⚡ +20 XP por superar el reto");
+    } else {
+      tocarSonido("ok");
+    }
+    actualizarEstadoEstudio();
+  } else {
+    tocarSonido("err");
+    fb.className = "reto-feedback err";
+    fb.textContent = "❌ Aún falta algo. Pista: " + lec.pista;
+  }
+}
+
+function responderQuiz(btn, qIdx, opIdx) {
+  const lec = modulos[moduloActual].lecciones[leccionActual];
+  const key = moduloActual + "-" + leccionActual;
+  const q = lec.quiz[qIdx];
+  const bloque = document.getElementById("quiz-q-" + qIdx);
+  const botones = bloque.querySelectorAll(".quiz-opcion");
+
+  if (opIdx === q.correcta) {
+    botones.forEach(b => b.disabled = true);
+    btn.classList.add("correcta");
+    tocarSonido("ok");
+    if (!misionesHoy.quiz) { misionesHoy.quiz = true; guardarMisiones(); }
+    if (!quizParcial[key]) quizParcial[key] = {};
+    quizParcial[key][qIdx] = true;
+
+    if (Object.keys(quizParcial[key]).length >= lec.quiz.length) {
+      if (!quizCompletados[key]) {
+        quizCompletados[key] = true;
+        sumarXP(15, "✅ ¡Quiz aprobado! +15 XP");
+      } else {
+        mostrarToast("✅ Quiz completado");
+      }
+      actualizarEstadoEstudio();
+    } else {
+      mostrarToast(`✅ ¡Bien! Responde la pregunta ${qIdx === 0 ? 2 : 1}`);
+    }
+  } else {
+    tocarSonido("err");
+    btn.classList.add("incorrecta");
+    btn.disabled = true;
+    if (!bloque.querySelector(".quiz-pista")) {
+      const p = document.createElement("p");
+      p.className = "quiz-pista";
+      p.textContent = "💡 Pista: " + lec.contenido;
+      bloque.appendChild(p);
+    }
+    mostrarToast("❌ Incorrecto, revisa la pista");
+  }
+}
+
 function armarPoolFlash() {
   const lista = [];
   Object.keys(modulos).forEach(k => {
-    modulos[k].lecciones.forEach(l => {
-      l.quiz.forEach(q => lista.push({ mod: modulos[k].nombre, q }));
-    });
+    modulos[k].lecciones.forEach(l => l.quiz.forEach(q => lista.push({ mod: modulos[k].nombre, q })));
   });
   return lista.sort(() => Math.random() - 0.5);
 }
@@ -1090,12 +651,8 @@ function siguientePreguntaFlash() {
 
 function responderFlash(idx) {
   if (!flashActual || flashTiempo <= 0) return;
-  if (idx === flashActual.q.correcta) {
-    flashPuntos++;
-    tocarSonido("ok");
-  } else {
-    tocarSonido("err");
-  }
+  if (idx === flashActual.q.correcta) { flashPuntos++; tocarSonido("ok"); }
+  else { tocarSonido("err"); }
   siguientePreguntaFlash();
 }
 
@@ -1108,92 +665,54 @@ function finalizarFlash() {
   if (flashPuntos > 0) sumarXP(flashPuntos * 2, `⚡ ¡${flashPuntos} aciertos! +${flashPuntos * 2} XP`);
   renderInicio();
 }
+}
+const proyectosModulo = {
+  html: { reto: "Crea una mini página con <header>, <h1>, <ul>, <li> y <a>.", reqs: ["<header>", "<h1>", "<ul>", "<li>", "<a"], pista: "Usa header, h1, lista ul/li y enlace a." },
+  css: { reto: "Crea un <style> con display:flex, gap, padding y border-radius.", reqs: ["<style>", "flex", "gap:", "padding:", "border-radius:"], pista: "Combina flexbox, padding y border-radius en <style>." },
+  js: { reto: "Crea un <script> con const, una function, un if y getElementById.", reqs: ["<script>", "const ", "function", "if", "getElementById"], pista: "Une variables, función, condición y DOM." },
+  ux: { reto: "Crea un título <h2> y 2 <button> con background, color y min-height:44px.", reqs: ["<h2>", "<button", "background", "color", "44px"], pista: "Cuida jerarquía, contraste y tamaño táctil." },
+  qa: { reto: "Crea un <form> con <input required>, <h3> de reporte y console.log.", reqs: ["<form>", "required", "<h3>", "console.log"], pista: "Une validación HTML, reporte y consola." },
+  datos: { reto: "Crea una <table> y un <script> con JSON.stringify y localStorage.", reqs: ["<table>", "<script>", "JSON.stringify", "localStorage"], pista: "Combina tabla HTML con JSON y localStorage." },
+  proyecto: { reto: "Crea una tarjeta <div> con <h3>, <p> y <button onclick='...'>.", reqs: ["<div", "<h3>", "<p>", "<button", "onclick"], pista: "Tarjeta completa con acción al clic." },
+  portafolio: { reto: "Crea un <article> con <h1>, <p>, <span> y <a href='mailto:...'>.", reqs: ["<article>", "<h1>", "<p>", "<span>", "mailto:"], pista: "Presentación, proyecto, skills y contacto." }
+};
 
-const _origRenderInicioF = renderInicio;
-renderInicio = function () {
-  _origRenderInicioF();
-  const vista = document.getElementById("vista-inicio");
-  if (!vista) return;
-  let box = document.getElementById("reto-flash-card");
-  if (!box) {
-    box = document.createElement("div");
-    box.id = "reto-flash-card";
-    box.className = "card";
-    box.style.marginBottom = "18px";
-    const mis = document.getElementById("misiones-card");
-    if (mis) mis.insertAdjacentElement("afterend", box);
-  }
-  if (!flashTimer || flashTiempo <= 0) {
-    box.innerHTML = `
-      <div class="card-head">
-        <h2>⚡ Desafío Contrareloj (60s)</h2>
-        <span class="tag-soft">🏆 Récord: ${flashRecord}</span>
+function abrirProyectoFinal(modKey) {
+  const box = document.getElementById("proyecto-final-box");
+  const p = proyectosModulo[modKey];
+  const m = modulos[modKey];
+  box.innerHTML = `
+    <div class="card" style="margin-bottom:16px;border:2px solid var(--gold);">
+      <div class="card-head"><h3>🧪 Proyecto Final: ${m.ico} ${m.nombre}</h3><span class="tag-gold">+50 XP</span></div>
+      <p style="margin-bottom:8px;">${esc(p.reto)}</p>
+      <textarea id="pf-editor" class="editor-area" placeholder="Escribe aquí tu proyecto integrador..."></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="validarProyectoFinal('${modKey}')">✔ Entregar Proyecto</button>
+        <button class="btn-secondary" onclick="document.getElementById('proyecto-final-box').innerHTML=''">Cerrar</button>
       </div>
-      <p class="muted" style="margin-bottom:10px;">Responde preguntas aleatorias de los 8 cursos antes que acabe el tiempo (+2 XP por acierto).</p>
-      <button class="btn-primary" onclick="iniciarFlash()">▶ Iniciar Desafío 60s</button>
-    `;
-  }
-};
-
-let apuntesGuardados = JSON.parse(localStorage.getItem("tecnologia-v2-apuntes") || "{}");
-const _origRenderEstudioF = renderEstudio;
-renderEstudio = function () {
-  _origRenderEstudioF();
-  const key = moduloActual + "-" + leccionActual;
-  const pt = document.getElementById("panel-teoria");
-  if (pt && !document.getElementById("apuntes-leccion")) {
-    const div = document.createElement("div");
-    div.style.marginTop = "16px";
-    div.innerHTML = `
-      <strong>📝 Mis Apuntes</strong>
-      <textarea id="apuntes-leccion" class="editor-area" style="min-height:90px;background:var(--surface-2);color:var(--text);" placeholder="Escribe tus notas o resumen de esta lección..."></textarea>
-    `;
-    pt.appendChild(div);
-    const ta = document.getElementById("apuntes-leccion");
-    ta.value = apuntesGuardados[key] || "";
-    ta.addEventListener("input", () => {
-      apuntesGuardados[key] = ta.value;
-      localStorage.setItem("tecnologia-v2-apuntes", JSON.stringify(apuntesGuardados));
-    });
-  }
-};
-
-const glosarioTech = [
-  ["DOM", "Representación en árbol del HTML que JavaScript puede leer y modificar."],
-  ["Flexbox", "Sistema de CSS para alinear elementos en filas o columnas fácilmente."],
-  ["Media Query", "Regla @media en CSS que adapta el diseño al tamaño de pantalla."],
-  ["JSON", "Formato de texto ligero para guardar o intercambiar datos en pares clave-valor."],
-  ["localStorage", "Almacenamiento del navegador que guarda datos sin que se borren al cerrar."],
-  ["Bug", "Error o fallo inesperado en el funcionamiento de una aplicación."],
-  ["MVP", "Producto Mínimo Viable: primera versión funcional con lo esencial."],
-  ["HTML Semántico", "Uso de etiquetas con significado claro (<header>, <main>, <article>)."]
-];
-
-const _origRenderRecursosF = renderRecursos;
-renderRecursos = function () {
-  _origRenderRecursosF();
-  const vr = document.getElementById("vista-recursos");
-  if (!vr) return;
-  let gBox = document.getElementById("glosario-box");
-  if (!gBox) {
-    gBox = document.createElement("div");
-    gBox.id = "glosario-box";
-    gBox.className = "card";
-    gBox.style.marginTop = "18px";
-    vr.appendChild(gBox);
-  }
-  gBox.innerHTML = `
-    <div class="card-head"><h2>📖 Glosario Tech</h2><span class="tag-soft">${glosarioTech.length} términos</span></div>
-    <div class="misiones-list">
-      ${glosarioTech.map(([t, d]) => `<div class="mision-item" style="display:block;"><strong>${t}:</strong> <span class="muted">${d}</span></div>`).join("")}
+      <div id="pf-feedback" class="reto-feedback"></div>
     </div>
   `;
-};
+}
 
-renderInicio();
-
-// === RANKING DE LIGAS Y FIREBASE GLOBAL (REST API) ===
-const FIREBASE_DB_URL = ""; // Ej: "https://tu-app-default-rtdb.firebaseio.com"
+function validarProyectoFinal(modKey) {
+  const ed = document.getElementById("pf-editor");
+  const fb = document.getElementById("pf-feedback");
+  const p = proyectosModulo[modKey];
+  const code = (ed ? ed.value : "").toLowerCase();
+  const faltan = p.reqs.filter(r => !code.includes(r.toLowerCase()));
+  if (faltan.length === 0) {
+    proyectosFinales[modKey] = true;
+    guardarEstado();
+    sumarXP(50, "🎓 ¡Proyecto aprobado! Certificado desbloqueado (+50 XP)");
+    document.getElementById("proyecto-final-box").innerHTML = "";
+    renderLogros();
+  } else {
+    tocarSonido("err");
+    fb.className = "reto-feedback err";
+    fb.textContent = "❌ Aún falta algo. Pista: " + p.pista;
+  }
+}
 
 function obtenerLiga(xp) {
   if (xp >= 800) return "💎 Diamante";
@@ -1204,22 +723,17 @@ function obtenerLiga(xp) {
 
 function obtenerUidLocal() {
   let uid = localStorage.getItem("tecnologia-v2-uid");
-  if (!uid) {
-    uid = "u_" + Math.random().toString(36).slice(2, 10);
-    localStorage.setItem("tecnologia-v2-uid", uid);
-  }
+  if (!uid) { uid = "u_" + Math.random().toString(36).slice(2, 10); localStorage.setItem("tecnologia-v2-uid", uid); }
   return uid;
 }
 
 async function sincronizarFirebase() {
   if (!FIREBASE_DB_URL) return;
   const nombre = (document.getElementById("nombre-usuario")?.textContent || "Estudiante").trim();
-  const payload = { nombre, xp: stats.xp, nivel: obtenerNivel(stats.xp) };
   try {
     await fetch(`${FIREBASE_DB_URL}/ranking/${obtenerUidLocal()}.json`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+      method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nombre, xp: stats.xp, nivel: obtenerNivel(stats.xp) })
     });
   } catch (e) {}
 }
@@ -1230,27 +744,19 @@ async function renderRanking() {
   let box = document.getElementById("ranking-card");
   if (!box) {
     box = document.createElement("div");
-    box.id = "ranking-card";
-    box.className = "card";
-    box.style.marginTop = "20px";
+    box.id = "ranking-card"; box.className = "card"; box.style.marginTop = "20px";
     const backup = vista.querySelector(".backup-card");
-    if (backup) backup.insertAdjacentElement("beforebegin", box);
-    else vista.appendChild(box);
+    if (backup) backup.insertAdjacentElement("beforebegin", box); else vista.appendChild(box);
   }
-
   const miNombre = (document.getElementById("nombre-usuario")?.textContent || "Tú").trim();
   let lista = [
-    { nombre: "Camila R.", xp: 420 },
-    { nombre: "Mateo G.", xp: 260 },
-    { nombre: "Sofía L.", xp: 150 },
-    { nombre: "Andrés P.", xp: 95 },
-    { nombre: "Valeria M.", xp: 40 },
-    { nombre: miNombre + " (Tú)", xp: stats.xp, esTu: true }
+    { nombre: "Camila R.", xp: 420 }, { nombre: "Mateo G.", xp: 260 },
+    { nombre: "Sofía L.", xp: 150 }, { nombre: "Andrés P.", xp: 95 },
+    { nombre: "Valeria M.", xp: 40 }, { nombre: miNombre + " (Tú)", xp: stats.xp, esTu: true }
   ];
-
-  let modoTexto = "Liga simulada";
+  let modo = "Liga simulada";
   if (FIREBASE_DB_URL) {
-    modoTexto = "Global en vivo";
+    modo = "Global en vivo";
     await sincronizarFirebase();
     try {
       const res = await fetch(`${FIREBASE_DB_URL}/ranking.json`);
@@ -1258,43 +764,209 @@ async function renderRanking() {
       if (data) {
         const miUid = obtenerUidLocal();
         lista = Object.entries(data).map(([id, u]) => ({
-          nombre: u.nombre + (id === miUid ? " (Tú)" : ""),
-          xp: Number(u.xp || 0),
-          esTu: id === miUid
+          nombre: u.nombre + (id === miUid ? " (Tú)" : ""), xp: Number(u.xp || 0), esTu: id === miUid
         }));
       }
     } catch (e) {}
   }
-
   lista.sort((a, b) => b.xp - a.xp);
   box.innerHTML = `
-    <div class="card-head">
-      <h3>🏆 Ranking • ${obtenerLiga(stats.xp)}</h3>
-      <span class="tag-soft">${modoTexto}</span>
-    </div>
+    <div class="card-head"><h3>🏆 Ranking • ${obtenerLiga(stats.xp)}</h3><span class="tag-soft">${modo}</span></div>
     <div class="misiones-list">
-      ${lista.slice(0, 10).map((u, i) => `
-        <div class="mision-item ${u.esTu ? "done" : ""}" style="${u.esTu ? "font-weight:700;" : ""}">
-          <span>#${i + 1} ${esc(u.nombre)}</span>
-          <strong>⚡ ${u.xp} XP</strong>
-        </div>
-      `).join("")}
+      ${lista.slice(0, 10).map((u, i) => `<div class="mision-item ${u.esTu ? "done" : ""}" style="${u.esTu ? "font-weight:700;" : ""}"><span>#${i + 1} ${esc(u.nombre)}</span><strong>⚡ ${u.xp} XP</strong></div>`).join("")}
     </div>
   `;
 }
 
-const _origRenderLogrosRank = renderLogros;
-renderLogros = function () {
-  _origRenderLogrosRank();
+function renderLogros() {
+  const hechas = Object.keys(progreso).length;
+  const retos = Object.keys(retosCompletados).length;
+  const insignias = [
+    { ico: "🌱", titulo: "Primer Paso", desc: "Completa 1 lección", ok: hechas >= 1 },
+    { ico: "⚡", titulo: "Manos al Código", desc: "Supera 3 retos en editor", ok: retos >= 3 },
+    { ico: "🔥", titulo: "Constancia", desc: "Alcanza 150 XP", ok: stats.xp >= 150 },
+    { ico: "👑", titulo: "Graduado", desc: "Completa 20 lecciones", ok: hechas >= 20 }
+  ];
+  document.getElementById("logros-badges-grid").innerHTML = insignias.map(b => `
+    <div class="badge-card ${b.ok ? "unlocked" : ""}"><div class="ico">${b.ico}</div><strong>${b.titulo}</strong><p class="muted">${b.desc}</p></div>
+  `).join("");
+  document.getElementById("certificados-grid").innerHTML = Object.keys(modulos).map(k => {
+    const m = modulos[k];
+    const comp = m.lecciones.filter((_, i) => progreso[k + "-" + i]).length;
+    const listo = comp === m.lecciones.length;
+    const proyOk = !!proyectosFinales[k];
+    let accion = `<span class="tag-soft">Completa 5/5 lecciones</span>`;
+    if (listo && !proyOk) accion = `<button class="btn-secondary" onclick="abrirProyectoFinal('${k}')">🧪 Hacer Proyecto Final</button>`;
+    if (listo && proyOk) accion = `<button class="btn-primary" onclick="descargarCertificado('${k}')">🎓 Descargar PNG</button>`;
+    return `<div class="card"><strong>${m.ico} ${m.nombre}</strong><p class="muted" style="margin:6px 0 10px;">${comp}/5 lecciones ${proyOk ? "• Proyecto ✔" : ""}</p>${accion}</div>`;
+  }).join("");
   renderRanking();
-};
+}
 
-const _origSumarXPRank = sumarXP;
-sumarXP = function (cantidad, mensaje) {
-  _origSumarXPRank(cantidad, mensaje);
-  sincronizarFirebase();
-};
-    
-    
-  
+function descargarCertificado(modKey) {
+  const canvas = document.getElementById("cert-canvas");
+  const ctx = canvas.getContext("2d");
+  const nombre = document.getElementById("nombre-usuario").textContent;
+  const mod = modulos[modKey];
+  ctx.fillStyle = "#0a1e42"; ctx.fillRect(0, 0, 1200, 800);
+  ctx.strokeStyle = "#f5b400"; ctx.lineWidth = 14; ctx.strokeRect(36, 36, 1128, 728);
+  ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.font = "bold 46px sans-serif"; ctx.fillText("CERTIFICADO DE FINALIZACIÓN", 600, 180);
+  ctx.fillStyle = "#f5b400"; ctx.font = "28px sans-serif"; ctx.fillText("Tecnología desde Cero", 600, 240);
+  ctx.fillStyle = "#dbe8ff"; ctx.font = "26px sans-serif"; ctx.fillText("Se otorga el presente reconocimiento a:", 600, 340);
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 60px sans-serif"; ctx.fillText(nombre, 600, 420);
+  ctx.fillStyle = "#dbe8ff"; ctx.font = "28px sans-serif"; ctx.fillText(`Por completar al 100% el módulo de ${mod.nombre}`, 600, 510);
+  ctx.fillStyle = "#9aa9c4"; ctx.font = "22px sans-serif"; ctx.fillText(`Emitido el ${new Date().toLocaleDateString("es-CO")}`, 600, 650);
+  const link = document.createElement("a");
+  link.download = `certificado-${modKey}.png`; link.href = canvas.toDataURL("image/png"); link.click();
+  mostrarToast("🎓 Certificado descargado");
+}
 
+function copiarRecurso(idx) {
+  const lista = recursosData.filter(r => filtroRecurso === "Todos" || r.cat === filtroRecurso);
+  if (navigator.clipboard && lista[idx]) { navigator.clipboard.writeText(lista[idx].code); mostrarToast("📋 Código copiado"); }
+}
+
+function mostrarToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function lanzarConfeti() {
+  const box = document.getElementById("confetti-box");
+  const colores = ["#f5b400", "#1a6dff", "#12b76a", "#ff5c8a"];
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement("div"); p.className = "confetti-piece";
+    p.style.left = Math.random() * 100 + "%"; p.style.background = colores[i % colores.length];
+    box.appendChild(p); setTimeout(() => p.remove(), 1500);
+  }
+}
+
+function aplicarNombre(nombre) {
+  const limpio = (nombre || "").trim() || "Juan David";
+  localStorage.setItem("tecnologia-v2-nombre", limpio);
+  document.getElementById("nombre-usuario").textContent = limpio;
+  document.getElementById("saludo-titulo").textContent = `¡Hola, ${limpio}!`;
+  document.getElementById("avatar-iniciales").textContent = limpio.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
+}
+
+document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => cambiarVista(b.dataset.vista)));
+document.querySelectorAll(".subtab-btn").forEach(b => b.addEventListener("click", () => activarSubtab(b.dataset.subtab)));
+document.getElementById("btn-hero-continuar").addEventListener("click", () => abrirEstudio(moduloActual, leccionActual));
+document.getElementById("btn-ver-todos-cursos").addEventListener("click", () => cambiarVista("cursos"));
+document.getElementById("btn-volver-cursos").addEventListener("click", () => cambiarVista("cursos"));
+
+document.getElementById("btn-completar-leccion").addEventListener("click", () => {
+  const key = moduloActual + "-" + leccionActual;
+  if (progreso[key]) { mostrarToast("Ya completaste esta lección"); return; }
+  if (!retosCompletados[key] || !quizCompletados[key]) {
+    const falta = !retosCompletados[key] && !quizCompletados[key] ? "el Reto del editor y el Quiz" : !retosCompletados[key] ? "el Reto en el Editor" : "el Quiz";
+    mostrarToast("🔒 Primero completa " + falta); return;
+  }
+  progreso[key] = true;
+  if (!misionesHoy.leccion) { misionesHoy.leccion = true; guardarMisiones(); }
+  sumarXP(25, "✔ Lección completada (+25 XP)");
+  renderEstudio();
+});
+
+document.getElementById("btn-siguiente-leccion").addEventListener("click", () => {
+  const keys = Object.keys(modulos);
+  if (leccionActual < 4) abrirEstudio(moduloActual, leccionActual + 1);
+  else abrirEstudio(keys[(keys.indexOf(moduloActual) + 1) % keys.length], 0);
+});
+
+document.getElementById("btn-anterior-leccion").addEventListener("click", () => {
+  const keys = Object.keys(modulos);
+  if (leccionActual > 0) abrirEstudio(moduloActual, leccionActual - 1);
+  else abrirEstudio(keys[(keys.indexOf(moduloActual) - 1 + keys.length) % keys.length], 4);
+});
+
+document.getElementById("input-buscar").addEventListener("input", e => { cambiarVista("cursos"); renderCursos(e.target.value); });
+
+document.getElementById("btn-tema").addEventListener("click", () => {
+  const oscuro = document.body.classList.toggle("dark");
+  document.getElementById("btn-tema").textContent = oscuro ? "☀️" : "🌙";
+  localStorage.setItem("tecnologia-v2-tema", oscuro ? "oscuro" : "claro");
+});
+
+const btnSonido = document.getElementById("btn-sonido");
+if (btnSonido) {
+  btnSonido.textContent = sonidoActivo ? "🔊" : "🔇";
+  btnSonido.addEventListener("click", () => {
+    sonidoActivo = !sonidoActivo;
+    btnSonido.textContent = sonidoActivo ? "🔊" : "🔇";
+    localStorage.setItem("tecnologia-v2-sonido", sonidoActivo ? "on" : "off");
+  });
+}
+
+const pgEd = document.getElementById("pg-editor");
+const pgPrev = document.getElementById("pg-preview");
+if (pgEd && pgPrev) {
+  pgEd.value = localStorage.getItem("tecnologia-v2-playground") || "<h1>Hola Playground</h1>\n<style>h1{color:#1a6dff;}</style>";
+  pgPrev.srcdoc = pgEd.value;
+  document.getElementById("pg-run").addEventListener("click", () => { pgPrev.srcdoc = pgEd.value; });
+  document.getElementById("pg-save").addEventListener("click", () => {
+    localStorage.setItem("tecnologia-v2-playground", pgEd.value); pgPrev.srcdoc = pgEd.value;
+    tocarSonido("ok"); mostrarToast("💾 Playground guardado");
+  });
+  document.getElementById("pg-clear").addEventListener("click", () => { pgEd.value = ""; pgPrev.srcdoc = ""; });
+}
+
+const pedirNombre = () => {
+  const nuevo = prompt("Escribe tu nombre:", document.getElementById("nombre-usuario").textContent);
+  if (nuevo !== null) aplicarNombre(nuevo);
+};
+document.getElementById("chip-nombre").addEventListener("click", pedirNombre);
+document.getElementById("btn-editar-nombre").addEventListener("click", pedirNombre);
+
+document.getElementById("btn-exportar").addEventListener("click", () => {
+  const data = btoa(unescape(encodeURIComponent(JSON.stringify({
+    progreso, retosCompletados, quizCompletados, proyectosFinales, stats,
+    nombre: document.getElementById("nombre-usuario").textContent
+  }))));
+  document.getElementById("backup-area").classList.remove("hidden");
+  document.getElementById("input-backup").value = data;
+  if (navigator.clipboard) navigator.clipboard.writeText(data);
+  mostrarToast("📤 Respaldo copiado y mostrado abajo");
+});
+
+document.getElementById("btn-importar").addEventListener("click", () => {
+  document.getElementById("backup-area").classList.remove("hidden");
+  document.getElementById("input-backup").value = "";
+});
+
+document.getElementById("btn-aplicar-backup").addEventListener("click", () => {
+  try {
+    const obj = JSON.parse(decodeURIComponent(escape(atob(document.getElementById("input-backup").value.trim()))));
+    if (obj.progreso) progreso = obj.progreso;
+    if (obj.retosCompletados) retosCompletados = obj.retosCompletados;
+    if (obj.quizCompletados) quizCompletados = obj.quizCompletados;
+    if (obj.proyectosFinales) proyectosFinales = obj.proyectosFinales;
+    if (obj.stats) stats = obj.stats;
+    if (obj.nombre) aplicarNombre(obj.nombre);
+    guardarEstado(); actualizarHeaderStats(); renderLogros();
+    mostrarToast("✅ Respaldo restaurado");
+  } catch (e) { mostrarToast("❌ Código de respaldo inválido"); }
+});
+
+document.getElementById("btn-reiniciar").addEventListener("click", function () {
+  if (!confirmarReinicio) {
+    confirmarReinicio = true; this.textContent = "⚠️ Toca otra vez para confirmar";
+    setTimeout(() => { confirmarReinicio = false; this.textContent = "🗑️ Reiniciar todo"; }, 4000);
+    return;
+  }
+  progreso = {}; retosCompletados = {}; quizCompletados = {}; proyectosFinales = {}; quizParcial = {};
+  stats = { xp: 0, racha: 1, ultimoDia: "" };
+  guardarEstado(); actualizarHeaderStats(); renderLogros();
+  confirmarReinicio = false; this.textContent = "🗑️ Reiniciar todo";
+  mostrarToast("🗑️ Progreso reiniciado");
+});
+
+if (localStorage.getItem("tecnologia-v2-tema") === "oscuro") {
+  document.body.classList.add("dark");
+  document.getElementById("btn-tema").textContent = "☀️";
+}
+aplicarNombre(localStorage.getItem("tecnologia-v2-nombre") || "Juan David");
+actualizarHeaderStats();
+renderInicio();
+    
