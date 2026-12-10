@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tecnología desde Cero</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">&lt;/&gt;</div>
+        <div class="brand-text">
+          <strong>Tecnología</strong>
+          <span>desde Cero</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Navegación principal">
+        <button class="nav-btn active" data-vista="inicio"><span class="nav-ico">🏠</span><span>Inicio</span></button>
+        <button class="nav-btn" data-vista="cursos"><span class="nav-ico">📚</span><span>Cursos</span></button>
+        <button class="nav-btn" data-vista="estudio"><span class="nav-ico">💻</span><span>Estudio</span></button>
+        <button class="nav-btn" data-vista="recursos"><span class="nav-ico">🗂️</span><span>Recursos</span></button>
+        <button class="nav-btn" data-vista="logros"><span class="nav-ico">🏆</span><span>Logros</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mini-tip">
+          <strong>🚀 Aprende a tu ritmo</strong>
+          <p>Practica código real desde tu celular.</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="search-box">
+          <span>🔍</span>
+          <input id="input-buscar" type="search" placeholder="Buscar lecciones, etiquetas o temas..." />
+        </div>
+
+        <div class="topbar-actions">
+          <div class="stat-pill" title="Racha de días">🔥 <strong id="badge-racha">1</strong></div>
+          <div class="stat-pill xp" title="Experiencia total">⚡ <strong id="badge-xp">0</strong> XP</div>
+          <button id="btn-tema" class="icon-btn" title="Cambiar tema">🌙</button> <button id="btn-sonido" class="icon-btn" title="Activar/Silenciar sonido">🔊</button>
+          
+          <button id="chip-nombre" class="profile-chip" title="Editar tu nombre">
+            <span class="avatar" id="avatar-iniciales">JD</span>
+            <span class="profile-meta">
+              <strong id="nombre-usuario">Juan David</strong>
+              <small id="badge-nivel">Nivel: Novato</small>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section id="vista-inicio" class="vista active">
+          <div class="hero-card">
+            <div class="hero-info">
+              <span class="hero-pill">✨ Academia Interactiva</span>
+              <h1 id="saludo-titulo">¡Hola, Juan David!</h1>
+              <p>Aprende HTML, CSS, JavaScript y más con retos reales y certificados.</p>
+              <button class="btn-primary" id="btn-hero-continuar">▶ Continuar aprendiendo</button>
+            </div>
+            <svg class="hero-svg" viewBox="0 0 120 100" aria-hidden="true">
+              <rect x="14" y="16" width="92" height="58" rx="10" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+              <path d="M6 78h108l-8 10H14z" fill="rgba(255,255,255,0.32)"/>
+              <text x="60" y="52" text-anchor="middle" fill="#f5b400" font-size="22" font-weight="bold" font-family="monospace">&lt;/&gt;</text>
+            </svg>
+            <div class="hero-progress-card">
+              <div class="ring-wrap">
+                <div class="progress-ring" id="progreso-ring">
+                  <span id="progreso-porcentaje">0%</span>
+                </div>
+              </div>
+              <div class="ring-meta">
+                <strong>Tu Progreso</strong>
+                <span id="progreso-texto">0 de 40 lecciones</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><h2>🚀 Mi Aula</h2><span class="tag-soft">En curso</span></div>
+ <div id="continuar-card"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>⭐ Tu próximo reto</h2><span class="tag-gold">+20 XP</span></div>
+              <div id="reto-dia-card"></div>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2>📖 Cursos Disponibles</h2>
+            <button class="link-btn" id="btn-ver-todos-cursos">Ver todos →</button>
+          </div>
+          <div id="inicio-cursos-grid" class="cursos-mini-grid"></div> 
+          <div class="card" style="margin-top:18px;">
+  <div class="card-head">
+    <h2>🧪 Playground Libre</h2>
+    <span class="tag-soft">Práctica libre</span>
+  </div>
+  <p class="muted">Escribe HTML, CSS y JS juntos sin reglas y guarda tu proyecto.</p>
+  <textarea id="pg-editor" class="editor-area" placeholder="<h1>Mi experimento</h1>"></textarea>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn-primary" id="pg-run">▶ Ejecutar</button>
+    <button class="btn-success" id="pg-save">💾 Guardar</button>
+    <button class="btn-secondary" id="pg-clear">🗑️ Limpiar</button>
+  </div>
+  <iframe id="pg-preview" class="preview-frame" title="Playground"></iframe>
+          </div>
+          
+        </section>
+
+        <section id="vista-cursos" class="vista">
+          <div class="section-head">
+            <h1>📚 Todos los Cursos (8 Módulos)</h1>
+            <span class="muted">40 lecciones prácticas</span>
+          </div>
+          <div id="cursos-grid" class="cursos-grid"></div>
+        </section>
+
+        <section id="vista-estudio" class="vista">
+          <div class="estudio-header">
+            <div>
+              <span class="tag-soft" id="estudio-modulo-tag">Módulo 1</span>
+              <h1 id="estudio-modulo-titulo">HTML</h1>
+            </div>
+            <button class="btn-secondary" id="btn-volver-cursos">← Cursos</button>
+          </div>
+
+          <div class="lecciones-pills" id="estudio-lecciones-pills"></div>
+
+          <div class="subtabs" id="subtab-btns">
+            <button class="subtab-btn active" data-subtab="teoria">📖 Teoría</button>
+            <button class="subtab-btn" data-subtab="editor">💻 Editor & Reto</button>
+            <button class="subtab-btn" data-subtab="quiz">✅ Quiz</button>
+          </div>
+
+          <div id="panel-teoria" class="subpanel active"></div>
+          <div id="panel-editor" class="subpanel"></div>
+          <div id="panel-quiz" class="subpanel"></div>
+
+          <div class="estudio-footer">
+            <div id="estado-requisitos" class="req-status"></div>
+            <div class="footer-btns">
+              <button id="btn-anterior-leccion" class="btn-secondary">← Anterior</button>
+              
+              <button id="btn-completar-leccion" class="btn-success">✔ Completar lección (+25 XP)</button>
+              <button id="btn-siguiente-leccion" class="btn-secondary">Siguiente →</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="vista-recursos" class="vista">
+          <div class="section-head">
+            <h1>🗂️ Recursos y Hojas de Trucos</h1>
+            <span class="muted">Consulta rápida mientras programas</span>
+          </div>
+          <div class="recursos-filtros" id="recursos-filtro"></div>
+          <div id="recursos-grid" class="recursos-grid"></div>
+        </section>
+
+        <section id="vista-logros" class="vista">
+          <div class="section-head"><h1>🏆 Tus Logros y Certificados</h1></div>
+          <h3 class="sub-title">Insignias Desbloqueadas</h3>
+          <div id="logros-badges-grid" class="badges-grid"></div>
+          <h3 class="sub-title">🎓 Certificados por Módulo (Completa el 100%)</h3>
+          <div id="proyecto-final-box"></div>
+          <div id="certificados-grid" class="certificados-grid"></div>
+
+          <div class="card backup-card">
+            <h3>⚙️ Perfil y Respaldo de Progreso</h3>
+            <p class="muted">Guarda tu código de respaldo para no perder tu avance si cambias de navegador.</p>
+            <div class="backup-actions">
+              <button class="btn-secondary" id="btn-editar-nombre">✏️ Cambiar nombre</button>
+              <button class="btn-primary" id="btn-exportar">📤 Exportar respaldo</button>
+              <button class="btn-secondary" id="btn-importar">📥 Importar respaldo</button>
+              <button class="btn-danger" id="btn-reiniciar">🗑️ Reiniciar todo</button>
+            </div>
+            <div id="backup-area" class="backup-area hidden">
+              <textarea id="input-backup" rows="3" placeholder="Pega aquí tu código de respaldo..."></textarea>
+              <button class="btn-success" id="btn-aplicar-backup">Aplicar respaldo</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <div id="confetti-box" class="confetti-box"></div>
+  <canvas id="cert-canvas" width="1200" height="800" style="display:none;"></canvas>
+
+  <script src="script.js"></script>
+</body>
+</html>

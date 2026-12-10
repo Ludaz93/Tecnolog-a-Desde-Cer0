@@ -1,0 +1,805 @@
+const modulos = {
+  html: {
+    nombre: "HTML", ico: "🧱", tag: "Módulo 1: HTML",
+    titulo: "Estructura la web",
+    lecciones: [
+      { titulo: "¿Qué es HTML?", duracion: "15 min", contenido: "HTML es el esqueleto de toda página web. Usa etiquetas como <h1> para títulos y <p> para párrafos.", puntos: ["Etiquetas de apertura y cierre", "Jerarquía del h1 al h6", "Párrafos con <p>"], codigo: "<h1>Mi primera web</h1>\n<p>Hola mundo desde HTML.</p>", actividad: "Escribe desde cero un título <h1> y un párrafo <p>.", validador: ["<h1>", "</h1>", "<p>", "</p>"], pista: "Abre y cierra <h1>...</h1> y <p>...</p>.", quiz: [{ pregunta: "¿Cuál es la función principal de HTML en una web?", opciones: ["Aplicar animaciones", "Definir la estructura y contenido", "Conectar bases de datos", "Compilar JavaScript"], correcta: 1 }, { pregunta: "¿Qué jerarquía de encabezado es la más importante?", opciones: ["<h6>", "<header>", "<h1>", "<title>"], correcta: 2 }] },
+      { titulo: "Enlaces e Imágenes", duracion: "15 min", contenido: "Con <a> creas enlaces usando href y con <img> muestras imágenes usando src y alt.", puntos: ["Atributo href en enlaces", "Texto alternativo alt", "target='_blank' para nueva pestaña"], codigo: "<a href='https://google.com'>Ir a Google</a>", actividad: "Crea un enlace <a> con href y texto visible.", validador: ["<a", "href", "</a>"], pista: "Usa <a href='...'>Texto</a>.", quiz: [{ pregunta: "¿Qué atributo define la URL destino en <a>?", opciones: ["src", "href", "url", "link"], correcta: 1 }, { pregunta: "¿Para qué sirve el atributo alt en <img>?", opciones: ["Cambiar el tamaño", "Texto alternativo si no carga la imagen", "Darle borde redondeado", "Acelerar la descarga"], correcta: 1 }] },
+      { titulo: "Listas ordenadas y viñetas", duracion: "15 min", contenido: "Usa <ul> para listas con viñetas y <ol> para listas numeradas. Cada elemento va dentro de <li>.", puntos: ["<ul> viñetas", "<ol> numerada", "<li> cada ítem"], codigo: "<ul>\n  <li>HTML</li>\n  <li>CSS</li>\n</ul>", actividad: "Crea una lista <ul> con al menos dos <li>.", validador: ["<ul>", "<li>", "</ul>"], pista: "Abre <ul>, pon <li>...</li> adentro y cierra </ul>.", quiz: [{ pregunta: "¿Qué etiqueta crea una lista numerada?", opciones: ["<ul>", "<dl>", "<ol>", "<li>"], correcta: 2 }, { pregunta: "¿Qué etiqueta debe ir directamente dentro de <ul>?", opciones: ["<p>", "<li>", "<span>", "<row>"], correcta: 1 }] },
+      { titulo: "Formularios básicos", duracion: "18 min", contenido: "Los formularios capturan datos del usuario con <form>, <input> y <button>.", puntos: ["Campos <input>", "Botón de envío", "Atributo placeholder"], codigo: "<form>\n  <input placeholder='Tu nombre'>\n  <button>Enviar</button>\n</form>", actividad: "Crea un <form> con un <input> y un <button>.", validador: ["<form>", "<input", "<button"], pista: "Envuelve <input> y <button> dentro de <form>.", quiz: [{ pregunta: "¿Qué atributo muestra un texto guía dentro del input?", opciones: ["value", "placeholder", "hint", "label"], correcta: 1 }, { pregunta: "¿Qué tipo de input oculta los caracteres de una clave?", opciones: ["type='hidden'", "type='secret'", "type='password'", "type='lock'"], correcta: 2 }] },
+      { titulo: "HTML Semántico", duracion: "15 min", contenido: "Etiquetas como <header>, <main> y <footer> ayudan a los navegadores y buscadores a entender tu página.", puntos: ["<header> cabecera", "<main> contenido principal", "<footer> pie de página"], codigo: "<header><h1>Mi Blog</h1></header>\n<main><p>Artículo</p></main>", actividad: "Usa <header> y <main> en tu estructura.", validador: ["<header>", "<main>"], pista: "Incluye <header>...</header> y <main>...</main>.", quiz: [{ pregunta: "¿Qué ventaja da el HTML semántico?", opciones: ["Mejor accesibilidad y SEO", "Carga CSS automático", "Elimina el uso de JS", "Cambia colores por defecto"], correcta: 0 }, { pregunta: "¿Cuántas etiquetas <main> visibles debe haber por página?", opciones: ["Una por sección", "Solo una principal", "Ninguna", "Una por cada div"], correcta: 1 }] }
+    ]
+  },
+  css: {
+    nombre: "CSS", ico: "🎨", tag: "Módulo 2: CSS",
+    titulo: "Diseña con estilo",
+    lecciones: [
+      { titulo: "Colores y Fuentes", duracion: "15 min", contenido: "CSS da color y tipografía usando la etiqueta <style> o un archivo externo.", puntos: ["Propiedad color", "Fondo con background", "Tamaño con font-size"], codigo: "<style>\n  h1 { color: #1a6dff; }\n</style>\n<h1>Título azul</h1>", actividad: "Crea un bloque <style> y cambia color y font-size.", validador: ["<style>", "color:", "font-size:"], pista: "Dentro de <style> usa color: y font-size:.", quiz: [{ pregunta: "¿Qué propiedad cambia el color de fondo?", opciones: ["color", "background", "fill", "surface"], correcta: 1 }, { pregunta: "¿Qué formato representa un color hexadecimal válido?", opciones: ["rgb(12)", "#1a6dff", "hex-blue", "@blue"], correcta: 1 }] },
+      { titulo: "Modelo de Caja", duracion: "18 min", contenido: "Todo elemento es una caja con padding (relleno interno), border (borde) y margin (espacio externo).", puntos: ["padding interno", "margin externo", "border alrededor"], codigo: "<style>\n  div { padding: 16px; border: 2px solid blue; }\n</style>\n<div>Caja</div>", actividad: "Aplica padding, border y margin a un elemento.", validador: ["padding:", "border:", "margin:"], pista: "Usa padding:, border: y margin: en CSS.", quiz: [{ pregunta: "¿Qué propiedad separa una caja de otras cajas vecinas?", opciones: ["padding", "margin", "border", "spacing"], correcta: 1 }, { pregunta: "¿Qué hace box-sizing: border-box?", opciones: ["Quita los bordes", "Incluye padding y border dentro del ancho total", "Centra la caja", "Duplica el margen"], correcta: 1 }] },
+      { titulo: "Flexbox esencial", duracion: "18 min", contenido: "display: flex alinea elementos en fila o columna fácilmente usando justify-content y gap.", puntos: ["display: flex", "gap para separar", "justify-content y align-items"], codigo: "<style>\n  .fila { display: flex; gap: 10px; }\n</style>\n<div class='fila'><span>A</span><span>B</span></div>", actividad: "Usa display: flex y gap en una clase CSS.", validador: ["display:", "flex", "gap:"], pista: "Incluye display: flex; y gap: 10px;.", quiz: [{ pregunta: "¿Qué propiedad alinea elementos en el eje principal de Flexbox?", opciones: ["align-items", "justify-content", "flex-wrap", "place-self"], correcta: 1 }, { pregunta: "¿Qué propiedad cambia la dirección de fila a columna?", opciones: ["flex-axis", "flex-direction", "grid-flow", "direction"], correcta: 1 }] },
+      { titulo: "Bordes y Sombras", duracion: "15 min", contenido: "border-radius redondea esquinas y box-shadow crea profundidad moderna.", puntos: ["border-radius", "box-shadow", "Tarjetas modernas"], codigo: "<style>\n  .card { border-radius: 12px; padding: 12px; background: #eef; }\n</style>\n<div class='card'>Tarjeta</div>", actividad: "Aplica border-radius y box-shadow a una tarjeta.", validador: ["border-radius:", "box-shadow:"], pista: "Usa border-radius: y box-shadow:.", quiz: [{ pregunta: "¿Qué valor de border-radius vuelve circular un cuadrado?", opciones: ["10px", "50%", "100px", "auto"], correcta: 1 }, { pregunta: "¿Qué orden llevan los primeros valores de box-shadow?", opciones: ["color, tamaño", "eje X, eje Y, desenfoque, color", "ancho, alto", "opacidad, borde"], correcta: 1 }] },
+      { titulo: "Diseño Responsivo", duracion: "18 min", contenido: "Las Media Queries (@media) adaptan tu web al tamaño de pantallas móviles y escritorio.", puntos: ["@media (min-width)", "Unidades % y rem", "Enfoque mobile-first"], codigo: "<style>\n  @media (min-width: 600px) { body { background: #eef; } }\n</style>\n<p>Responsivo</p>", actividad: "Escribe una regla @media con min-width.", validador: ["@media", "min-width"], pista: "Usa @media (min-width: 600px) { ... }.", quiz: [{ pregunta: "¿Qué significa diseñar mobile-first?", opciones: ["Solo funciona en Android", "Diseñar primero para móvil y escalar con min-width", "Ocultar imágenes en PC", "Usar max-width: 300px siempre"], correcta: 1 }, { pregunta: "¿Qué unidad depende del ancho visible de la ventana?", opciones: ["px", "rem", "vw", "em"], correcta: 2 }] }
+    ]
+  },
+    js: {
+    nombre: "JavaScript", ico: "⚡", tag: "Módulo 3: JavaScript",
+    titulo: "Lógica e interactividad",
+    lecciones: [
+      { titulo: "Variables y Tipos", duracion: "15 min", contenido: "Usa let y const para guardar datos dentro de <script>.", puntos: ["const para valores fijos", "let para valores que cambian", "Tipos: string, number, boolean"], codigo: "<script>\n  const nombre = 'Juan';\n  document.write('Hola ' + nombre);\n</script>", actividad: "Declara una variable const y una let dentro de <script>.", validador: ["<script>", "const ", "let "], pista: "Usa <script>, const y let.", quiz: [{ pregunta: "¿Qué ocurre si reasignas una variable declarada con const?", opciones: ["Cambia sin problema", "Lanza TypeError", "Se vuelve null", "Se borra"], correcta: 1 }, { pregunta: "¿Qué tipo de dato es true?", opciones: ["String", "Number", "Boolean", "Undefined"], correcta: 2 }] },
+      { titulo: "Funciones", duracion: "18 min", contenido: "Una función agrupa instrucciones reutilizables que puedes llamar cuando ocurra un clic.", puntos: ["function nombre()", "Parámetros", "return"], codigo: "<button onclick='saludar()'>Toca</button>\n<script>\n  function saludar(){ alert('¡Hola!'); }\n</script>", actividad: "Crea una function con return dentro de <script>.", validador: ["function", "return"], pista: "Define function sumar(a,b){ return a+b; }.", quiz: [{ pregunta: "¿Para qué sirve return dentro de una función?", opciones: ["Imprimir en pantalla", "Devolver un valor y terminar la función", "Reiniciar la página", "Crear un bucle"], correcta: 1 }, { pregunta: "¿Cómo se llama a una función llamada iniciar?", opciones: ["call iniciar", "iniciar()", "run iniciar", "new iniciar"], correcta: 1 }] },
+      { titulo: "Condicionales if/else", duracion: "15 min", contenido: "Con if y else tu programa toma decisiones según una condición.", puntos: ["if (condición)", "else if y else", "Operadores ===, && y ||"], codigo: "<script>\n  let puntos = 10;\n  if (puntos >= 10) { document.write('¡Ganaste!'); }\n</script>", actividad: "Escribe un bloque if y else en <script>.", validador: ["if", "else"], pista: "Incluye if (...) { ... } else { ... }.", quiz: [{ pregunta: "¿Cuál es la diferencia entre == y ===?", opciones: ["No hay diferencia", "=== compara valor y tipo de dato", "== es más rápido", "=== solo sirve para números"], correcta: 1 }, { pregunta: "¿Qué operador significa 'Y lógico' (ambas deben ser verdad)?", opciones: ["||", "&&", "!=", "++"], correcta: 1 }] },
+      { titulo: "Manipular el DOM", duracion: "18 min", contenido: "document.getElementById permite cambiar texto o estilos de HTML desde JavaScript.", puntos: ["getElementById", "textContent vs innerHTML", "Eventos addEventListener"], codigo: "<p id='txt'>Antes</p>\n<button onclick=\"document.getElementById('txt').textContent='¡Cambiado!'\">Cambiar</button>", actividad: "Usa getElementById y textContent en tu código.", validador: ["getElementById", "textContent"], pista: "Incluye document.getElementById(...) y .textContent.", quiz: [{ pregunta: "¿Por qué textContent es más seguro que innerHTML para texto de usuario?", opciones: ["Es más rápido y evita inyección HTML", "Cambia el color automático", "Guarda en localStorage", "Traduce el texto"], correcta: 0 }, { pregunta: "¿Qué método selecciona el primer elemento por selector CSS?", opciones: ["getElement", "querySelector", "findCss", "selectOne"], correcta: 1 }] },
+      { titulo: "Arreglos (Arrays)", duracion: "18 min", contenido: "Un arreglo guarda listas de datos entre corchetes [] y puedes recorrerlo o transformarlo.", puntos: ["Corchetes []", "Índice empieza en 0", "Métodos push, map y filter"], codigo: "<script>\n  const cursos = ['HTML', 'CSS', 'JS'];\n  document.write(cursos[0]);\n</script>", actividad: "Crea un arreglo con [] y usa .push o .length.", validador: ["[", "]", "const "], pista: "Ejemplo: const arr = ['A']; arr.length;", quiz: [{ pregunta: "¿Qué devuelve ['a','b','c'].length?", opciones: ["2", "3", "4", "0"], correcta: 1 }, { pregunta: "¿Qué método agrega un elemento al final de un arreglo?", opciones: ["add()", "push()", "append()", "insert()"], correcta: 1 }] }
+    ]
+  },
+  ux: {
+    nombre: "UX / UI", ico: "✨", tag: "Módulo 4: UX / UI",
+    titulo: "Diseña para personas",
+    lecciones: [
+      { titulo: "Contraste y Legibilidad", duracion: "12 min", contenido: "Un buen diseño permite leer sin esfuerzo usando buen contraste entre fondo y texto.", puntos: ["Relación de contraste WCAG", "Tamaños legibles (>=14px)", "Espacio en blanco"], codigo: "<div style='background:#0a1e42;color:#fff;padding:16px;border-radius:10px;'>Texto legible</div>", actividad: "Crea un contenedor con background oscuro y color claro.", validador: ["background", "color", "padding"], pista: "Usa background, color y padding en style.", quiz: [{ pregunta: "¿Qué estándar mide la accesibilidad de contraste en la web?", opciones: ["HTTP", "WCAG", "JSON", "DNS"], correcta: 1 }, { pregunta: "¿Qué mejora más la lectura de párrafos largos?", opciones: ["Justificar todo", "Buen interlineado y ancho controlado", "Usar mayúsculas siempre", "Quitar los márgenes"], correcta: 1 }] },
+      { titulo: "Jerarquía Visual", duracion: "12 min", contenido: "Guía la vista del usuario haciendo más grande y contrastado lo más importante.", puntos: ["Títulos claros", "Un solo botón primario por vista", "Agrupar datos"], codigo: "<h2>Plan Pro</h2><button style='background:#f5b400;padding:8px 14px;border:none;border-radius:8px;'>Elegir</button>", actividad: "Crea un título <h2> y un <button> con estilo.", validador: ["<h2>", "<button", "style="], pista: "Agrega <h2> y <button style='...'>.", quiz: [{ pregunta: "¿Por qué evitar tener 5 botones principales iguales juntos?", opciones: ["Consume mucha RAM", "Confunde al usuario sobre qué acción tomar", "HTML no lo permite", "Rompe el CSS"], correcta: 1 }, { pregunta: "¿Qué elemento suele atraer primero la atención?", opciones: ["El de mayor tamaño y contraste", "El que está abajo a la derecha", "El texto en cursiva", "El pie de página"], correcta: 0 }] },
+      { titulo: "Diseño para Pulgares", duracion: "15 min", contenido: "En celulares los botones deben medir al menos 44px de alto para tocarlos sin error.", puntos: ["Botones amplios (44px+)", "Menú inferior accesible", "Separación entre enlaces"], codigo: "<button style='min-height:44px;padding:10px 20px;'>Tocar fácil</button>", actividad: "Crea un botón con min-height: 44px.", validador: ["<button", "44px"], pista: "Incluye min-height:44px en tu <button>.", quiz: [{ pregunta: "¿Dónde es más cómodo ubicar la navegación principal en móvil?", opciones: ["En la esquina superior izquierda", "En la barra inferior al alcance del pulgar", "Oculta en el footer", "En una ventana emergente"], correcta: 1 }, { pregunta: "¿Qué pasa si dos botones pequeños están muy pegados?", opciones: ["Aumentan los toques accidentales", "Carga más rápido", "Mejora el SEO", "Nada"], correcta: 0 }] },
+      { titulo: "Estados y Feedback", duracion: "12 min", contenido: "El usuario siempre debe saber qué pasó al tocar un botón (cargando, éxito o error).", puntos: ["Mensajes claros", "Colores semánticos", "Deshabilitar mientras carga"], codigo: "<p style='color:green;font-weight:bold;'>✔ Guardado con éxito</p>", actividad: "Crea un mensaje de estado con color y font-weight.", validador: ["color:", "font-weight:"], pista: "Usa color: y font-weight: en style.", quiz: [{ pregunta: "¿Qué debe mostrar una app si falla la conexión al guardar?", opciones: ["Quedarse en blanco", "Un mensaje claro de error y opción de reintentar", "Cerrar la pestaña", "Decir 'Guardado' igual"], correcta: 1 }, { pregunta: "¿Para qué sirve el estado 'disabled' en un botón?", opciones: ["Cambiar la fuente", "Evitar clics repetidos mientras procesa", "Borrar el formulario", "Ocultar el botón"], correcta: 1 }] },
+      { titulo: "Consistencia", duracion: "12 min", contenido: "Usa los mismos bordes, colores y estilos en toda tu app para que se sienta profesional.", puntos: ["Paleta limitada", "Variables CSS (--primary)", "Iconos coherentes"], codigo: "<button style='border-radius:10px;'>A</button> <button style='border-radius:10px;'>B</button>", actividad: "Crea dos botones con el mismo border-radius.", validador: ["<button", "border-radius"], pista: "Aplica border-radius a tus botones.", quiz: [{ pregunta: "¿Qué herramienta de CSS facilita mantener colores consistentes?", opciones: ["Variables CSS (:root)", "Etiquetas <font>", "Tablas HTML", "alert()"], correcta: 0 }, { pregunta: "¿Qué efecto tiene cambiar de estilo en cada pantalla?", opciones: ["Hace la app más divertida", "Genera desconfianza y curva de aprendizaje", "Mejora la velocidad", "Ahorra batería"], correcta: 1 }] }
+    ]
+  },
+    qa: {
+    nombre: "QA / Tester", ico: "🐞", tag: "Módulo 5: QA / Tester",
+    titulo: "Encuentra y evita errores",
+    lecciones: [
+      { titulo: "¿Qué hace un QA?", duracion: "12 min", contenido: "QA (Quality Assurance) prueba la app antes que el usuario para detectar fallos.", puntos: ["Prevenir bugs", "Probar casos límite", "Validar requisitos"], codigo: "<p>Prueba 1: ¿El botón responde?</p>", actividad: "Escribe un caso de prueba usando <h3> y <p>.", validador: ["<h3>", "<p>"], pista: "Incluye <h3>...</h3> y <p>...</p>.", quiz: [{ pregunta: "¿En qué momento del proyecto conviene involucrar a QA?", opciones: ["Solo después de lanzar", "Desde la planeación y desarrollo", "Nunca si hay pocos usuarios", "Solo cuando hay quejas"], correcta: 1 }, { pregunta: "¿Qué es un 'caso límite' (edge case)?", opciones: ["El uso más común", "Una situación extrema o poco habitual", "Un error de internet", "Un diseño bonito"], correcta: 1 }] },
+      { titulo: "Reportar un Bug", duracion: "15 min", contenido: "Un buen reporte tiene: Pasos para reproducir, Resultado esperado y Resultado real.", puntos: ["Pasos claros", "Captura o video", "Severidad y prioridad"], codigo: "<h3>Bug #1</h3><p>Esperado: Guarda. Real: No hace nada.</p>", actividad: "Redacta un reporte con <h3> y dos <p>.", validador: ["<h3>", "<p>", "</p>"], pista: "Usa <h3> y <p> para esperado y real.", quiz: [{ pregunta: "¿Qué dato es indispensable en un reporte de bug?", opciones: ["El color favorito del tester", "Pasos exactos para reproducirlo", "La marca del cargador", "La hora del almuerzo"], correcta: 1 }, { pregunta: "¿Qué indica la severidad de un bug?", opciones: ["Qué tan grave es su impacto técnico/funcional", "Cuántas líneas tiene el código", "Quién lo encontró", "Cuánto cuesta el celular"], correcta: 0 }] },
+      { titulo: "Pruebas de Formularios", duracion: "15 min", contenido: "Prueba qué pasa si envían campos vacíos, textos muy largos o correos sin @.", puntos: ["Atributo required", "Tipo email", "Validación de longitud"], codigo: "<form><input type='email' required><button>Probar</button></form>", actividad: "Crea un <form> con <input type='email' required>.", validador: ["<form>", "email", "required"], pista: "Usa <form><input type='email' required>...</form>.", quiz: [{ pregunta: "¿Qué ocurre si envías un input con atributo required vacío?", opciones: ["Se envía igual", "El navegador bloquea el envío y avisa", "Borra el formulario", "Recarga la página"], correcta: 1 }, { pregunta: "¿Qué debes probar en un campo de edad?", opciones: ["Solo el número 20", "Negativos, cero, letras y vacío", "Solo dejarlo vacío", "Cambiarle el color"], correcta: 1 }] },
+      { titulo: "Consola del Navegador", duracion: "12 min", contenido: "La consola muestra errores rojos de sintaxis o variables no definidas.", puntos: ["SyntaxError", "ReferenceError", "console.log para depurar"], codigo: "<script>console.log('Sin errores');</script><p>Revisa consola</p>", actividad: "Usa console.log dentro de <script>.", validador: ["<script>", "console.log"], pista: "Escribe <script>console.log('...');</script>.", quiz: [{ pregunta: "¿Qué significa ReferenceError: x is not defined?", opciones: ["Falta una coma", "Usaste una variable sin declararla antes", "El CSS está vacío", "No hay internet"], correcta: 1 }, { pregunta: "¿Qué indica SyntaxError?", opciones: ["Error de escritura en la gramática del código", "Servidor caído", "Batería baja", "Archivo muy largo"], correcta: 0 }] },
+      { titulo: "Pruebas en Móvil", duracion: "12 min", contenido: "Verifica que nada se salga de la pantalla horizontalmente en celulares.", puntos: ["Sin scroll horizontal", "Texto legible", "Teclado no tape botones"], codigo: "<div style='max-width:100%;overflow:hidden;'>Seguro en móvil</div>", actividad: "Aplica max-width: 100% y overflow: hidden.", validador: ["max-width:", "overflow:"], pista: "Agrega max-width:100%; overflow:hidden;.", quiz: [{ pregunta: "¿Qué etiqueta meta es clave para que el móvil no escale mal la web?", opciones: ["meta charset", "meta viewport", "meta author", "meta refresh"], correcta: 1 }, { pregunta: "¿Qué debes revisar al abrir el teclado en pantalla?", opciones: ["Que el botón de enviar siga accesible", "El brillo", "La hora", "El volumen"], correcta: 0 }] }
+    ]
+  },
+  datos: {
+    nombre: "Datos", ico: "📊", tag: "Módulo 6: Datos",
+    titulo: "JSON y almacenamiento",
+    lecciones: [
+      { titulo: "¿Qué es JSON?", duracion: "15 min", contenido: "JSON guarda datos estructurados en pares clave-valor, ideal para guardar progreso o leer APIs.", puntos: ["Llaves {}", "Claves entre comillas", "Ligero y universal"], codigo: "<script>\n  const user = { nombre: 'Ana', nivel: 3 };\n  document.write(user.nombre);\n</script>", actividad: "Crea un objeto en <script> y muestra una propiedad.", validador: ["<script>", "{", "}", "const "], pista: "Declara const obj = { a: 1 }; dentro de <script>.", quiz: [{ pregunta: "¿Qué símbolo encierra un objeto JSON?", opciones: ["[]", "()", "{}", "<>"], correcta: 2 }, { pregunta: "En JSON estricto, ¿cómo van las claves?", opciones: ["Sin comillas", "Con comillas dobles", "Con asteriscos", "En mayúsculas"], correcta: 1 }] },
+      { titulo: "JSON.stringify y parse", duracion: "15 min", contenido: "stringify convierte objetos a texto; parse convierte texto de vuelta a objeto.", puntos: ["JSON.stringify()", "JSON.parse()", "Indispensable para localStorage"], codigo: "<script>\n  const txt = JSON.stringify({ xp: 50 });\n  document.write(txt);\n</script>", actividad: "Usa JSON.stringify dentro de <script>.", validador: ["<script>", "JSON.stringify"], pista: "Escribe JSON.stringify({ ... });.", quiz: [{ pregunta: "¿Qué hace JSON.parse(texto)?", opciones: ["Borra el texto", "Convierte texto JSON en objeto JS", "Lo envía por correo", "Lo cifra"], correcta: 1 }, { pregunta: "¿Qué pasa si pasas texto inválido a JSON.parse?", opciones: ["Devuelve 0", "Lanza SyntaxError", "Lo corrige solo", "Devuelve true"], correcta: 1 }] },
+      { titulo: "localStorage", duracion: "18 min", contenido: "localStorage guarda datos en el navegador incluso si cierras la pestaña.", puntos: ["setItem(clave, valor)", "getItem(clave)", "removeItem(clave)"], codigo: "<script>\n  localStorage.setItem('demo', '100');\n  document.write(localStorage.getItem('demo'));\n</script>", actividad: "Usa localStorage.setItem y localStorage.getItem.", validador: ["localStorage.setItem", "localStorage.getItem"], pista: "Llama a setItem y getItem en <script>.", quiz: [{ pregunta: "¿Qué tipo de dato almacena directamente localStorage?", opciones: ["Solo números", "Solo cadenas de texto (String)", "Archivos MP4", "Objetos sin convertir"], correcta: 1 }, { pregunta: "¿Cuándo se borra lo guardado en localStorage?", opciones: ["Al cerrar la pestaña", "Al apagar el celular", "Solo cuando el usuario o código lo borra", "Cada 5 minutos"], correcta: 2 }] },
+      { titulo: "Tablas de Datos", duracion: "12 min", contenido: "En HTML puedes mostrar estadísticas ordenadas con <table>, <tr>, <th> y <td>.", puntos: ["<table> tabla", "<tr> fila", "<th> encabezado y <td> celda"], codigo: "<table border='1'><tr><th>Curso</th><td>100%</td></tr></table>", actividad: "Crea una <table> con <tr>, <th> y <td>.", validador: ["<table>", "<tr>", "<th>", "<td>"], pista: "Usa <table><tr><th>...</th><td>...</td></tr></table>.", quiz: [{ pregunta: "¿Qué etiqueta define una celda de encabezado en tabla?", opciones: ["<td>", "<tr>", "<th>", "<thead>"], correcta: 2 }, { pregunta: "¿Para qué NO se deben usar las tablas hoy en día?", opciones: ["Mostrar precios", "Maquetar el diseño completo de una web", "Mostrar horarios", "Comparar planes"], correcta: 1 }] },
+      { titulo: "Métricas Clave", duracion: "12 min", contenido: "Medir porcentajes y rachas te ayuda a tomar decisiones con datos reales.", puntos: ["KPIs claros", "Porcentaje = parte / total * 100", "Visualización"], codigo: "<p>Avance: <strong>75%</strong></p>", actividad: "Muestra un indicador usando <strong> y %.", validador: ["<strong>", "%"], pista: "Pon <strong>75%</strong>.", quiz: [{ pregunta: "Si completaste 10 de 40 lecciones, ¿qué porcentaje llevas?", opciones: ["10%", "25%", "40%", "50%"], correcta: 1 }, { pregunta: "¿Qué es un KPI?", opciones: ["Un lenguaje de programación", "Un indicador clave de rendimiento", "Un tipo de base de datos", "Un error de red"], correcta: 1 }] }
+    ]
+  },
+    proyecto: {
+    nombre: "Proyecto", ico: "🚀", tag: "Módulo 7: Proyecto",
+    titulo: "Construye una app real",
+    lecciones: [
+      { titulo: "Planear antes de programar", duracion: "12 min", contenido: "Define qué problema resuelve tu app y qué pantallas necesita antes de escribir código.", puntos: ["Objetivo claro", "Lista de funciones MVP", "Boceto simple"], codigo: "<h2>App de Notas</h2><p>Objetivo: guardar ideas rápidas.</p>", actividad: "Define título <h2> y objetivo <p> de tu app.", validador: ["<h2>", "<p>"], pista: "Usa <h2> y <p>.", quiz: [{ pregunta: "¿Qué significa MVP en desarrollo de proyectos?", opciones: ["Producto Mínimo Viable", "Más Velocidad Posible", "Modelo Visual Perfecto", "Módulo Virtual Privado"], correcta: 0 }, { pregunta: "¿Por qué hacer un boceto antes de programar?", opciones: ["Es obligatorio por ley", "Ahorra tiempo y evita rehacer código", "Hace el CSS más corto", "Mejora el Wi-Fi"], correcta: 1 }] },
+      { titulo: "Estructura de Tarjeta", duracion: "15 min", contenido: "Combina HTML y CSS para crear una tarjeta limpia de producto o perfil.", puntos: ["Contenedor div", "Título e información", "Botón de acción"], codigo: "<div style='border:1px solid #ccc;padding:14px;border-radius:12px;'><h3>Mi App</h3><button>Abrir</button></div>", actividad: "Crea una tarjeta <div> con <h3> y <button>.", validador: ["<div", "<h3>", "<button"], pista: "Pon <h3> y <button> dentro de un <div>.", quiz: [{ pregunta: "¿Qué diferencia hay entre <div> y <span>?", opciones: ["div es de bloque y span es en línea", "span es solo para imágenes", "div no acepta CSS", "Son idénticos"], correcta: 0 }, { pregunta: "¿Qué propiedad evita que el contenido toque el borde de la tarjeta?", opciones: ["margin", "padding", "float", "z-index"], correcta: 1 }] },
+      { titulo: "Interactividad con Clic", duracion: "15 min", contenido: "Haz que tu tarjeta reaccione cuando el usuario la toque.", puntos: ["onclick", "Cambiar texto dinámico", "Feedback inmediato"], codigo: "<button onclick='this.textContent=\"¡Listo!\"'>Tocar</button>", actividad: "Crea un <button> con onclick que cambie su texto.", validador: ["<button", "onclick", "textContent"], pista: "Usa <button onclick='this.textContent=\"...\"'>.", quiz: [{ pregunta: "¿A qué hace referencia 'this' dentro de onclick en un botón?", opciones: ["Al documento entero", "A ese mismo botón", "A la ventana", "Al CSS"], correcta: 1 }, { pregunta: "¿Qué método moderno reemplaza al onclick en HTML?", opciones: ["addEventListener", "attachHover", "bindClick", "listenTap"], correcta: 0 }] },
+      { titulo: "Pulir detalles", duracion: "12 min", contenido: "Revisa márgenes, ortografía y colores tanto en modo claro como oscuro.", puntos: ["Ortografía", "Espaciado uniforme", "Probar en móvil"], codigo: "<p style='line-height:1.6;'>Texto limpio y espaciado.</p>", actividad: "Aplica line-height y font-size a un <p>.", validador: ["<p", "line-height:", "font-size:"], pista: "Agrega line-height: 1.6; font-size: 15px;.", quiz: [{ pregunta: "¿Qué valor de line-height suele ser cómodo para leer?", opciones: ["0.5", "1.5", "4.0", "0.1"], correcta: 1 }, { pregunta: "¿Qué conviene revisar al final antes de publicar?", opciones: ["Ortografía, consola y vista móvil", "Solo el título", "Borrar los comentarios", "Cambiar los colores a neón"], correcta: 0 }] },
+      { titulo: "Publicar tu proyecto", duracion: "15 min", contenido: "Puedes compartir tu web gratis usando CodePen Full View, GitHub Pages o Netlify.", puntos: ["CodePen Full View", "GitHub Pages", "Netlify Drop"], codigo: "<a href='https://github.com'>Ver proyecto</a>", actividad: "Crea un enlace <a> con href y target='_blank'.", validador: ["<a", "href=", "target="], pista: "Usa <a href='...' target='_blank'>...</a>.", quiz: [{ pregunta: "¿Para qué sirve target='_blank' en un enlace?", opciones: ["Abre en una pestaña nueva", "Descarga un PDF", "Cierra la app", "Cambia el color"], correcta: 0 }, { pregunta: "¿Qué archivo busca primero un servidor web al abrir una carpeta?", opciones: ["app.js", "style.css", "index.html", "readme.txt"], correcta: 2 }] }
+    ]
+  },
+  portafolio: {
+    nombre: "Portafolio", ico: "💼", tag: "Módulo 8: Portafolio",
+    titulo: "Muestra tu trabajo",
+    lecciones: [
+      { titulo: "Tu presentación", duracion: "12 min", contenido: "Tu portafolio debe decir en 5 segundos quién eres y qué sabes construir.", puntos: ["Nombre y rol", "Propuesta de valor", "Llamado a la acción"], codigo: "<h1>Juan David</h1><p>Desarrollador Web en formación</p>", actividad: "Escribe tu nombre en <h1> y tu perfil en <p>.", validador: ["<h1>", "<p>"], pista: "Usa <h1> y <p>.", quiz: [{ pregunta: "¿Qué busca primero un reclutador o cliente al entrar?", opciones: ["Saber qué haces y ver tus proyectos", "Tu fecha de nacimiento", "Tus hobbies", "Un formulario largo"], correcta: 0 }, { pregunta: "¿Cuál es la mejor longitud para tu bio inicial?", opciones: ["10 párrafos", "2 o 3 líneas claras y directas", "Solo una palabra", "Una tabla"], correcta: 1 }] },
+      { titulo: "Sección de Proyectos", duracion: "15 min", contenido: "Muestra 2 o 3 proyectos reales explicando qué tecnología usaste en cada uno.", puntos: ["Título del proyecto", "Tecnologías (HTML/CSS/JS)", "Enlace para probarlo"], codigo: "<article><h3>EcoEmpire</h3><p>Juego web con HTML y JS.</p></article>", actividad: "Crea un proyecto usando <article>, <h3> y <p>.", validador: ["<article>", "<h3>", "<p>"], pista: "Envuelve <h3> y <p> en <article>.", quiz: [{ pregunta: "¿Qué información da más valor en cada tarjeta de proyecto?", opciones: ["Qué problema resuelve, stack y enlace en vivo", "Cuántas horas dormiste", "Solo el nombre", "Una captura borrosa"], correcta: 0 }, { pregunta: "¿Qué etiqueta semántica representa un elemento independiente como un proyecto?", opciones: ["<article>", "<br>", "<b>", "<hr>"], correcta: 0 }] },
+      { titulo: "Botón de Contacto", duracion: "12 min", contenido: "Facilita que te contacten con un enlace mailto: o a tus redes.", puntos: ["mailto:correo", "Enlace a GitHub", "Llamado a la acción"], codigo: "<a href='mailto:hola@ejemplo.com'>Contáctame</a>", actividad: "Crea un enlace <a> usando mailto:.", validador: ["<a", "mailto:"], pista: "Usa <a href='mailto:...'>...</a>.", quiz: [{ pregunta: "¿Qué hace un enlace con href='mailto:tu@correo.com'?", opciones: ["Copia el texto", "Abre la app de correo para escribirte", "Envía un SMS", "Abre WhatsApp"], correcta: 1 }, { pregunta: "¿Qué hace href='tel:+57300...'?", opciones: ["Abre el marcador telefónico", "Abre el navegador", "Abre Instagram", "No existe"], correcta: 0 }] },
+      { titulo: "Habilidades Técnicas", duracion: "12 min", contenido: "Agrupa tus conocimientos en etiquetas visuales claras (HTML5, CSS3, JavaScript).", puntos: ["Badges de skills", "Honestidad en nivel", "Diseño limpio"], codigo: "<span>HTML5</span> • <span>CSS3</span> • <span>JS</span>", actividad: "Lista 3 habilidades usando etiquetas <span>.", validador: ["<span>", "</span>"], pista: "Agrega etiquetas <span>...</span>.", quiz: [{ pregunta: "¿Por qué evitar barras de '99% en JavaScript' siendo principiante?", opciones: ["Se ven poco realistas para quien evalúa", "No se pueden hacer en CSS", "Ocupan mucha memoria", "HTML las prohíbe"], correcta: 0 }, { pregunta: "¿Qué es mejor mostrar junto a tus skills?", opciones: ["Proyectos donde las hayas aplicado", "Memes", "Calificaciones del colegio", "Fondo animado"], correcta: 0 }] },
+      { titulo: "Lanzamiento Final", duracion: "12 min", contenido: "¡Felicidades! Actualiza tu portafolio cada vez que termines un nuevo reto.", puntos: ["Revisión de enlaces", "Compartir en redes", "Mejora continua"], codigo: "<h2>¡Portafolio Listo! 🚀</h2>", actividad: "Crea un cierre con <h2>, <p> y un enlace <a>.", validador: ["<h2>", "<p>", "<a"], pista: "Incluye <h2>, <p> y <a>.", quiz: [{ pregunta: "¿Qué debes probar antes de enviar el enlace de tu portafolio?", opciones: ["Que todos los enlaces y demos abran bien en móvil", "Nada", "Cambiarle el nombre al archivo", "Poner contraseña"], correcta: 0 }, { pregunta: "¿Cuándo conviene actualizar tu portafolio?", opciones: ["Cada vez que termines un proyecto relevante", "Solo cada 5 años", "Nunca", "Solo en enero"], correcta: 0 }] }
+    ]
+  }
+};
+const recursosData = [
+  { cat: "HTML", titulo: "Estructura Base HTML5", desc: "Plantilla mínima para cualquier página.", code: "<!DOCTYPE html>\n<html lang='es'>\n<head><title>Mi Web</title></head>\n<body><h1>Hola</h1></body>\n</html>" },
+  { cat: "CSS", titulo: "Centrar con Flexbox", desc: "Centra cualquier caja vertical y horizontalmente.", code: ".centro {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}" },
+  { cat: "CSS", titulo: "Tarjeta Moderna", desc: "Bordes suaves y sombra elegante.", code: ".card {\n  background: #fff;\n  border-radius: 16px;\n  padding: 16px;\n  box-shadow: 0 8px 24px rgba(0,0,0,0.08);\n}" },
+  { cat: "JS", titulo: "Evento de Clic", desc: "Ejecuta código al tocar un botón.", code: "btn.addEventListener('click', () => {\n  alert('¡Clic!');\n});" },
+  { cat: "JS", titulo: "Guardar en localStorage", desc: "Guarda y lee datos en el navegador.", code: "localStorage.setItem('clave', 'valor');\nconst dato = localStorage.getItem('clave');" },
+  { cat: "QA", titulo: "Checklist antes de publicar", desc: "Revisa estos 3 puntos en tu celular.", code: "1. ¿Funciona sin scroll horizontal?\n2. ¿Todos los botones responden?\n3. ¿La consola está sin errores?" }
+];
+
+let moduloActual = "html";
+let leccionActual = 0;
+let filtroRecurso = "Todos";
+let confirmarReinicio = false;
+
+let progreso = JSON.parse(localStorage.getItem("tecnologia-v2-progreso") || "{}");
+let retosCompletados = JSON.parse(localStorage.getItem("tecnologia-v2-retos") || "{}");
+let quizCompletados = JSON.parse(localStorage.getItem("tecnologia-v2-quiz") || "{}");
+let stats = JSON.parse(localStorage.getItem("tecnologia-v2-stats") || '{"xp":0,"racha":1,"ultimoDia":""}');
+
+function esc(txt) {
+  return String(txt).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function guardarEstado() {
+  localStorage.setItem("tecnologia-v2-progreso", JSON.stringify(progreso));
+  localStorage.setItem("tecnologia-v2-retos", JSON.stringify(retosCompletados));
+  localStorage.setItem("tecnologia-v2-quiz", JSON.stringify(quizCompletados));
+  localStorage.setItem("tecnologia-v2-stats", JSON.stringify(stats));
+}
+
+function cambiarVista(nombre) {
+  document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  const vista = document.getElementById("vista-" + nombre);
+  const btn = document.querySelector('.nav-btn[data-vista="' + nombre + '"]');
+  if (vista) vista.classList.add("active");
+  if (btn) btn.classList.add("active");
+
+  if (nombre === "inicio") renderInicio();
+  if (nombre === "cursos") renderCursos();
+  if (nombre === "estudio") renderEstudio();
+  if (nombre === "recursos") renderRecursos();
+  if (nombre === "logros") renderLogros();
+}
+
+function obtenerNivel(xp) {
+  if (xp >= 1000) return "Creador Pro";
+  if (xp >= 500) return "Constructor";
+  if (xp >= 200) return "Explorador";
+  return "Novato";
+}
+
+function actualizarHeaderStats() {
+  document.getElementById("badge-xp").textContent = stats.xp;
+  document.getElementById("badge-racha").textContent = stats.racha;
+  document.getElementById("badge-nivel").textContent = "Nivel: " + obtenerNivel(stats.xp);
+}
+const coloresModulo = {
+  html: "#ff6b2c", css: "#1a8cff", js: "#e5a000", ux: "#8b5cf6",
+  qa: "#12b76a", datos: "#0891b2", proyecto: "#db2777", portafolio: "#2563eb"
+};
+
+function renderInicio() {
+  const total = Object.keys(modulos).length * 5;
+  const hechas = Object.keys(progreso).length;
+  const pct = Math.round((hechas / total) * 100);
+
+  document.getElementById("progreso-porcentaje").textContent = pct + "%";
+  document.getElementById("progreso-texto").textContent = `${hechas} de ${total} lecciones`;
+  document.getElementById("progreso-ring").style.background =
+    `conic-gradient(#f5b400 ${pct * 3.6}deg, rgba(255,255,255,0.2) 0deg)`;
+
+  const mod = modulos[moduloActual];
+  const lec = mod.lecciones[leccionActual];
+  document.getElementById("continuar-card").innerHTML = `
+    <p><strong>${mod.ico} ${mod.nombre}</strong> — ${esc(lec.titulo)}</p>
+    <p class="muted" style="margin:6px 0 12px;">${esc(lec.contenido)}</p>
+    <button class="btn-primary" onclick="abrirEstudio('${moduloActual}', ${leccionActual})">Continuar →</button>
+  `;
+
+  document.getElementById("reto-dia-card").innerHTML = `
+    <p><strong>${esc(lec.actividad)}</strong></p>
+    <p class="muted" style="margin:6px 0 12px;">Valida tu código desde cero para ganar +20 XP.</p>
+    <button class="btn-secondary" onclick="abrirEstudio('${moduloActual}', ${leccionActual}, 'editor')">Ir al editor →</button>
+  `;
+
+  const miniGrid = document.getElementById("inicio-cursos-grid");
+  miniGrid.innerHTML = Object.keys(modulos).map(k => {
+    const m = modulos[k];
+    const col = coloresModulo[k] || "#1a6dff";
+    return `<div class="curso-mini" style="background:linear-gradient(135deg,${col},${col}cc);color:#fff;border:none;" onclick="abrirEstudio('${k}', 0)">
+      <div class="ico">${m.ico}</div>
+      <strong>${m.nombre}</strong>
+      <small style="color:rgba(255,255,255,0.9);">${m.titulo}</small>
+    </div>`;
+  }).join("");
+}
+
+function renderCursos(filtro = "") {
+  const grid = document.getElementById("cursos-grid");
+  const q = filtro.trim().toLowerCase();
+  const keys = Object.keys(modulos).filter(k => {
+    if (!q) return true;
+    const m = modulos[k];
+    return m.nombre.toLowerCase().includes(q) ||
+      m.titulo.toLowerCase().includes(q) ||
+      m.lecciones.some(l => l.titulo.toLowerCase().includes(q) || l.contenido.toLowerCase().includes(q));
+  });
+
+  if (!keys.length) {
+    grid.innerHTML = `<p class="muted">No se encontraron cursos para "${esc(filtro)}".</p>`;
+    return;
+  }
+
+  grid.innerHTML = keys.map(k => {
+    const m = modulos[k];
+    const col = coloresModulo[k] || "#1a6dff";
+    const hechas = m.lecciones.filter((_, i) => progreso[k + "-" + i]).length;
+    const pct = Math.round((hechas / m.lecciones.length) * 100);
+    return `<div class="curso-card" style="border-top:5px solid ${col};">
+      <div class="card-head">
+        <h2>${m.ico} ${m.nombre}</h2>
+        <span class="tag-soft">${hechas}/5</span>
+      </div>
+      <p class="muted">${m.titulo}</p>
+      <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <button class="btn-primary" onclick="abrirEstudio('${k}', 0)">Estudiar →</button>
+    </div>`;
+  }).join("");
+}
+
+function abrirEstudio(modKey, lecIdx = 0, subtab = "teoria") {
+  moduloActual = modKey;
+  leccionActual = lecIdx;
+  cambiarVista("estudio");
+  activarSubtab(subtab);
+}
+
+function activarSubtab(tab) {
+  document.querySelectorAll(".subtab-btn").forEach(b => b.classList.toggle("active", b.dataset.subtab === tab));
+  document.querySelectorAll(".subpanel").forEach(p => p.classList.remove("active"));
+  const panel = document.getElementById("panel-" + tab);
+  if (panel) panel.classList.add("active");
+}
+function renderEstudio() {
+  const mod = modulos[moduloActual];
+  const lec = mod.lecciones[leccionActual];
+  const key = moduloActual + "-" + leccionActual;
+
+  document.getElementById("estudio-modulo-tag").textContent = mod.tag;
+  document.getElementById("estudio-modulo-titulo").textContent = mod.nombre + ": " + lec.titulo;
+
+  document.getElementById("estudio-lecciones-pills").innerHTML = mod.lecciones.map((l, i) => {
+    const done = progreso[moduloActual + "-" + i] ? "done" : "";
+    const active = i === leccionActual ? "active" : "";
+    return `<button class="l-pill ${done} ${active}" onclick="abrirEstudio('${moduloActual}', ${i})">L${i + 1}${done ? " ✔" : ""}</button>`;
+  }).join("");
+
+  document.getElementById("panel-teoria").innerHTML = `
+    <span class="tag-gold">⏱ ${lec.duracion}</span>
+    <p style="margin-top:10px;">${esc(lec.contenido)}</p>
+    <ul class="puntos-list">${lec.puntos.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+    <details style="margin-top:14px;">
+      <summary style="cursor:pointer;font-weight:700;color:var(--primary);">👀 Ver código de ejemplo</summary>
+      <pre style="background:#0d1526;color:#dce8ff;padding:10px;border-radius:8px;margin-top:8px;overflow-x:auto;font-size:12px;">${esc(lec.codigo)}</pre>
+    </details>
+  `;
+
+  const retoYa = retosCompletados[key];
+  const atajos = ["<h1></h1>", "<p></p>", "<div></div>", "<style></style>", "<script></script>", "{ }", "\"\""];
+  document.getElementById("panel-editor").innerHTML = `
+    <div class="reto-box">
+      <strong>🎯 Reto práctico:</strong> ${esc(lec.actividad)}
+      ${retoYa ? "<span class='tag-soft' style='margin-left:6px;'>✔ Superado</span>" : ""}
+    </div>
+    <div class="quick-tags">
+      ${atajos.map(t => `<button class="q-tag" onclick='insertarTag(${JSON.stringify(t)})'>${esc(t)}</button>`).join("")}
+    </div>
+    <textarea id="codigo-editor" class="editor-area" placeholder="Escribe aquí tu código desde cero..."></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-secondary" onclick="actualizarPreview()">▶ Ver resultado</button>
+      <button class="btn-primary" onclick="validarReto()">✔ Verificar reto (+20 XP)</button>
+    </div>
+    <div id="reto-feedback" class="reto-feedback"></div>
+    <iframe id="codigo-preview" class="preview-frame" title="Vista previa"></iframe>
+  `;
+  actualizarPreview();
+
+  document.getElementById("panel-quiz").innerHTML = lec.quiz.map((q, qIdx) => `
+    <div class="quiz-bloque" id="quiz-q-${qIdx}" style="margin-bottom:16px;">
+      <p><strong>${qIdx + 1}. ${esc(q.pregunta)}</strong></p>
+      ${q.opciones.map((op, opIdx) => `<button class="quiz-opcion" onclick="responderQuiz(this, ${qIdx}, ${opIdx})">${esc(op)}</button>`).join("")}
+    </div>
+  `).join("");
+
+  actualizarEstadoEstudio();
+}
+
+function renderRecursos() {
+  const cats = ["Todos", "HTML", "CSS", "JS", "QA"];
+  document.getElementById("recursos-filtro").innerHTML = cats.map(c =>
+    `<button class="l-pill ${filtroRecurso === c ? "active" : ""}" onclick="filtroRecurso='${c}';renderRecursos();">${c}</button>`
+  ).join("");
+
+  const lista = recursosData.filter(r => filtroRecurso === "Todos" || r.cat === filtroRecurso);
+  document.getElementById("recursos-grid").innerHTML = lista.map((r, idx) => `
+    <div class="card recurso-card">
+      <div class="card-head">
+        <strong>${r.titulo}</strong>
+        <span class="tag-soft">${r.cat}</span>
+      </div>
+      <p class="muted">${r.desc}</p>
+      <pre>${esc(r.code)}</pre>
+      <button class="btn-secondary" onclick="copiarRecurso(${idx})">📋 Copiar código</button>
+    </div>
+  `).join("");
+}
+
+let quizParcial = {};
+
+function insertarTag(tag) {
+  const ed = document.getElementById("codigo-editor");
+  if (!ed) return;
+  const ini = ed.selectionStart || 0;
+  const fin = ed.selectionEnd || 0;
+  ed.value = ed.value.slice(0, ini) + tag + ed.value.slice(fin);
+  ed.focus();
+  ed.selectionStart = ed.selectionEnd = ini + tag.length;
+  actualizarPreview();
+}
+
+function actualizarEstadoEstudio() {
+  const key = moduloActual + "-" + leccionActual;
+  const rOk = !!retosCompletados[key];
+  const qOk = !!quizCompletados[key];
+  const reqBox = document.getElementById("estado-requisitos");
+  if (reqBox) {
+    reqBox.innerHTML = `
+      <span class="req-badge ${rOk ? "ok" : ""}">Reto: ${rOk ? "✅ Listo" : "⏳ Pendiente"}</span>
+      <span class="req-badge ${qOk ? "ok" : ""}">Quiz: ${qOk ? "✅ Listo" : "⏳ Pendiente"}</span>
+    `;
+  }
+  const btnComp = document.getElementById("btn-completar-leccion");
+  if (btnComp) btnComp.textContent = progreso[key] ? "✔ Lección completada" : "✔ Completar lección (+25 XP)";
+}
+
+function sumarXP(cantidad, mensaje) {
+  const nivelAntes = obtenerNivel(stats.xp);
+  stats.xp += cantidad;
+  const hoy = new Date().toISOString().slice(0, 10);
+  if (stats.ultimoDia && stats.ultimoDia !== hoy) {
+    const ayer = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    stats.racha = stats.ultimoDia === ayer ? stats.racha + 1 : 1;
+  }
+  stats.ultimoDia = hoy;
+  guardarEstado();
+  actualizarHeaderStats();
+  lanzarConfeti();
+  const nivelNuevo = obtenerNivel(stats.xp);
+  mostrarToast(nivelNuevo !== nivelAntes ? `🎉 ¡Subiste a ${nivelNuevo}!` : mensaje);
+}
+
+function actualizarPreview() {
+  const ed = document.getElementById("codigo-editor");
+  const frame = document.getElementById("codigo-preview");
+  if (ed && frame) frame.srcdoc = ed.value;
+}
+
+function validarReto() {
+  const ed = document.getElementById("codigo-editor");
+  const fb = document.getElementById("reto-feedback");
+  if (!ed || !fb) return;
+  actualizarPreview();
+
+  const texto = ed.value.trim();
+  if (!texto) {
+    fb.className = "reto-feedback err";
+    fb.textContent = "✏️ El editor está vacío. Escribe tu código primero.";
+    return;
+  }
+
+  const lec = modulos[moduloActual].lecciones[leccionActual];
+  const code = texto.toLowerCase();
+  const faltantes = lec.validador.filter(v => !code.includes(v.toLowerCase()));
+
+  if (faltantes.length === 0) {
+    fb.className = "reto-feedback ok";
+    fb.textContent = "✅ ¡Reto superado! Tu código cumple con todo.";
+    const key = moduloActual + "-" + leccionActual;
+    if (!retosCompletados[key]) {
+      retosCompletados[key] = true;
+      sumarXP(20, "⚡ +20 XP por superar el reto");
+    }
+    actualizarEstadoEstudio();
+  } else {
+    fb.className = "reto-feedback err";
+    fb.textContent = "❌ Aún falta algo. Pista: " + lec.pista;
+  }
+}
+
+function responderQuiz(btn, qIdx, opIdx) {
+  const lec = modulos[moduloActual].lecciones[leccionActual];
+  const key = moduloActual + "-" + leccionActual;
+  const q = lec.quiz[qIdx];
+  const bloque = document.getElementById("quiz-q-" + qIdx);
+  const botones = bloque.querySelectorAll(".quiz-opcion");
+
+  if (opIdx === q.correcta) {
+    botones.forEach(b => b.disabled = true);
+    btn.classList.add("correcta");
+    if (!quizParcial[key]) quizParcial[key] = {};
+    quizParcial[key][qIdx] = true;
+
+    const totalAciertos = Object.keys(quizParcial[key]).length;
+    if (totalAciertos >= lec.quiz.length) {
+      if (!quizCompletados[key]) {
+        quizCompletados[key] = true;
+        sumarXP(15, "✅ ¡Quiz aprobado! +15 XP");
+      } else {
+        mostrarToast("✅ Quiz completado");
+      }
+      actualizarEstadoEstudio();
+    } else {
+      mostrarToast(`✅ ¡Bien! Responde la pregunta ${qIdx === 0 ? 2 : 1}`);
+    }
+  } else {
+    btn.classList.add("incorrecta");
+    btn.disabled = true;
+    mostrarToast("❌ Incorrecto, intenta otra opción");
+  }
+}
+function renderLogros() {
+  const hechas = Object.keys(progreso).length;
+  const retos = Object.keys(retosCompletados).length;
+  const insignias = [
+    { ico: "🌱", titulo: "Primer Paso", desc: "Completa 1 lección", ok: hechas >= 1 },
+    { ico: "⚡", titulo: "Manos al Código", desc: "Supera 3 retos en editor", ok: retos >= 3 },
+    { ico: "🔥", titulo: "Constancia", desc: "Alcanza 150 XP", ok: stats.xp >= 150 },
+    { ico: "👑", titulo: "Graduado", desc: "Completa 20 lecciones", ok: hechas >= 20 }
+  ];
+
+  document.getElementById("logros-badges-grid").innerHTML = insignias.map(b => `
+    <div class="badge-card ${b.ok ? "unlocked" : ""}">
+      <div class="ico">${b.ico}</div>
+      <strong>${b.titulo}</strong>
+      <p class="muted">${b.desc}</p>
+    </div>
+  `).join("");
+
+  document.getElementById("certificados-grid").innerHTML = Object.keys(modulos).map(k => {
+    const m = modulos[k];
+    const comp = m.lecciones.filter((_, i) => progreso[k + "-" + i]).length;
+    const listo = comp === m.lecciones.length;
+    return `<div class="card">
+      <strong>${m.ico} ${m.nombre}</strong>
+      <p class="muted" style="margin:6px 0 10px;">${comp}/5 lecciones</p>
+      ${listo
+        ? `<button class="btn-primary" onclick="descargarCertificado('${k}')">🎓 Descargar PNG</button>`
+        : `<span class="tag-soft">Bloqueado</span>`}
+    </div>`;
+  }).join("");
+}
+
+function descargarCertificado(modKey) {
+  const canvas = document.getElementById("cert-canvas");
+  const ctx = canvas.getContext("2d");
+  const nombre = document.getElementById("nombre-usuario").textContent;
+  const mod = modulos[modKey];
+  const fecha = new Date().toLocaleDateString("es-CO");
+
+  ctx.fillStyle = "#0a1e42";
+  ctx.fillRect(0, 0, 1200, 800);
+  ctx.strokeStyle = "#f5b400";
+  ctx.lineWidth = 14;
+  ctx.strokeRect(36, 36, 1128, 728);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "center";
+  ctx.font = "bold 46px sans-serif";
+  ctx.fillText("CERTIFICADO DE FINALIZACIÓN", 600, 180);
+
+  ctx.fillStyle = "#f5b400";
+  ctx.font = "28px sans-serif";
+  ctx.fillText("Tecnología desde Cero", 600, 240);
+
+  ctx.fillStyle = "#dbe8ff";
+  ctx.font = "26px sans-serif";
+  ctx.fillText("Se otorga el presente reconocimiento a:", 600, 340);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 60px sans-serif";
+  ctx.fillText(nombre, 600, 420);
+
+  ctx.fillStyle = "#dbe8ff";
+  ctx.font = "28px sans-serif";
+  ctx.fillText(`Por completar al 100% el módulo de ${mod.nombre}`, 600, 510);
+
+  ctx.fillStyle = "#9aa9c4";
+  ctx.font = "22px sans-serif";
+  ctx.fillText(`Emitido el ${fecha}`, 600, 650);
+
+  const link = document.createElement("a");
+  link.download = `certificado-${modKey}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+  mostrarToast("🎓 Certificado descargado");
+}
+
+function copiarRecurso(idx) {
+  const lista = recursosData.filter(r => filtroRecurso === "Todos" || r.cat === filtroRecurso);
+  if (navigator.clipboard && lista[idx]) {
+    navigator.clipboard.writeText(lista[idx].code);
+    mostrarToast("📋 Código copiado");
+  }
+}
+
+function mostrarToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function lanzarConfeti() {
+  const box = document.getElementById("confetti-box");
+  const colores = ["#f5b400", "#1a6dff", "#12b76a", "#ff5c8a"];
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement("div");
+    p.className = "confetti-piece";
+    p.style.left = Math.random() * 100 + "%";
+    p.style.background = colores[i % colores.length];
+    box.appendChild(p);
+    setTimeout(() => p.remove(), 1500);
+  }
+}
+
+function aplicarNombre(nombre) {
+  const limpio = (nombre || "").trim() || "Juan David";
+  localStorage.setItem("tecnologia-v2-nombre", limpio);
+  document.getElementById("nombre-usuario").textContent = limpio;
+  document.getElementById("saludo-titulo").textContent = `¡Hola, ${limpio}!`;
+  document.getElementById("avatar-iniciales").textContent = limpio
+    .split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
+}
+
+document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => cambiarVista(b.dataset.vista)));
+document.querySelectorAll(".subtab-btn").forEach(b => b.addEventListener("click", () => activarSubtab(b.dataset.subtab)));
+document.getElementById("btn-hero-continuar").addEventListener("click", () => abrirEstudio(moduloActual, leccionActual));
+document.getElementById("btn-ver-todos-cursos").addEventListener("click", () => cambiarVista("cursos"));
+document.getElementById("btn-volver-cursos").addEventListener("click", () => cambiarVista("cursos"));
+
+document.getElementById("btn-completar-leccion").addEventListener("click", () => {
+  const key = moduloActual + "-" + leccionActual;
+  if (progreso[key]) {
+    mostrarToast("Ya completaste esta lección");
+    return;
+  }
+  if (!retosCompletados[key] || !quizCompletados[key]) {
+    const falta = !retosCompletados[key] && !quizCompletados[key]
+      ? "el Reto del editor y el Quiz"
+      : !retosCompletados[key] ? "el Reto en el Editor" : "el Quiz";
+    mostrarToast("🔒 Primero completa " + falta);
+    return;
+  }
+  progreso[key] = true;
+  sumarXP(25, "✔ Lección completada (+25 XP)");
+  renderEstudio();
+});
+
+document.getElementById("btn-siguiente-leccion").addEventListener("click", () => {
+  const keys = Object.keys(modulos);
+  if (leccionActual < 4) {
+    abrirEstudio(moduloActual, leccionActual + 1);
+  } else {
+    const idxMod = keys.indexOf(moduloActual);
+    const sigMod = keys[(idxMod + 1) % keys.length];
+    abrirEstudio(sigMod, 0);
+  }
+});
+
+document.getElementById("input-buscar").addEventListener("input", e => {
+  cambiarVista("cursos");
+  renderCursos(e.target.value);
+});
+
+document.getElementById("btn-tema").addEventListener("click", () => {
+  const oscuro = document.body.classList.toggle("dark");
+  document.getElementById("btn-tema").textContent = oscuro ? "☀️" : "🌙";
+  localStorage.setItem("tecnologia-v2-tema", oscuro ? "oscuro" : "claro");
+});
+
+const pedirNombre = () => {
+  const nuevo = prompt("Escribe tu nombre:", document.getElementById("nombre-usuario").textContent);
+  if (nuevo !== null) aplicarNombre(nuevo);
+};
+document.getElementById("chip-nombre").addEventListener("click", pedirNombre);
+document.getElementById("btn-editar-nombre").addEventListener("click", pedirNombre);
+
+document.getElementById("btn-exportar").addEventListener("click", () => {
+  const data = btoa(unescape(encodeURIComponent(JSON.stringify({
+    progreso, retosCompletados, quizCompletados, stats,
+    nombre: document.getElementById("nombre-usuario").textContent
+  }))));
+  const area = document.getElementById("backup-area");
+  const inp = document.getElementById("input-backup");
+  area.classList.remove("hidden");
+  inp.value = data;
+  if (navigator.clipboard) navigator.clipboard.writeText(data);
+  mostrarToast("📤 Respaldo copiado y mostrado abajo");
+});
+
+document.getElementById("btn-importar").addEventListener("click", () => {
+  document.getElementById("backup-area").classList.remove("hidden");
+  document.getElementById("input-backup").value = "";
+});
+
+document.getElementById("btn-aplicar-backup").addEventListener("click", () => {
+  try {
+    const raw = document.getElementById("input-backup").value.trim();
+    const obj = JSON.parse(decodeURIComponent(escape(atob(raw))));
+    if (obj.progreso) progreso = obj.progreso;
+    if (obj.retosCompletados) retosCompletados = obj.retosCompletados;
+    if (obj.quizCompletados) quizCompletados = obj.quizCompletados;
+    if (obj.stats) stats = obj.stats;
+    if (obj.nombre) aplicarNombre(obj.nombre);
+    guardarEstado();
+    actualizarHeaderStats();
+    renderLogros();
+    mostrarToast("✅ Respaldo restaurado");
+  } catch (e) {
+    mostrarToast("❌ Código de respaldo inválido");
+  }
+});
+
+document.getElementById("btn-reiniciar").addEventListener("click", function () {
+  if (!confirmarReinicio) {
+    confirmarReinicio = true;
+    this.textContent = "⚠️ Toca otra vez para confirmar";
+    setTimeout(() => { confirmarReinicio = false; this.textContent = "🗑️ Reiniciar todo"; }, 4000);
+    return;
+  }
+  progreso = {}; retosCompletados = {}; quizCompletados = {}; quizParcial = {}; stats = { xp: 0, racha: 1, ultimoDia: "" };
+  guardarEstado(); actualizarHeaderStats(); renderLogros();
+  confirmarReinicio = false; this.textContent = "🗑️ Reiniciar todo";
+  mostrarToast("🗑️ Progreso reiniciado");
+});
+document.getElementById("btn-anterior-leccion").addEventListener("click", () => {
+  const keys = Object.keys(modulos);
+  if (leccionActual > 0) {
+    abrirEstudio(moduloActual, leccionActual - 1);
+  } else {
+    const idxMod = keys.indexOf(moduloActual);
+    const antMod = keys[(idxMod - 1 + keys.length) % keys.length];
+    abrirEstudio(antMod, 4);
+  }
+});
+
+if (localStorage.getItem("tecnologia-v2-tema") === "oscuro") {
+  document.body.classList.add("dark");
+  document.getElementById("btn-tema").textContent = "☀️";
+}
+aplicarNombre(localStorage.getItem("tecnologia-v2-nombre") || "Juan David");
+actualizarHeaderStats();
+renderInicio();
+// === SONIDOS (Web Audio API) ===
+let sonidoActivo = localStorage.getItem("tecnologia-v2-sonido") !== "off";
+const btnSonido = document.getElementById("btn-sonido");
+if (btnSonido) {
+  btnSonido.textContent = sonidoActivo ? "🔊" : "🔇";
+  btnSonido.addEventListener("click", () => {
+    sonidoActivo = !sonidoActivo;
+    btnSonido.textContent = sonidoActivo ? "🔊" : "🔇";
+    localStorage.setItem("tecnologia-v2-sonido", sonidoActivo ? "on" : "off");
+  });
+}
+
+function tocarSonido(tipo) {
+  if (!sonidoActivo) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = tipo === "err" ? "sawtooth" : "sine";
+    osc.frequency.setValueAtTime(tipo === "err" ? 210 : 580, ctx.currentTime);
+    if (tipo !== "err") osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.19);
+  } catch (e) {}
+}
+
+const _origSumarXP = sumarXP;
+sumarXP = function (cantidad, mensaje) {
+  tocarSonido("ok");
+  _origSumarXP(cantidad, mensaje);
+};
+
+const _origQuiz = responderQuiz;
+responderQuiz = function (btn, qIdx, opIdx) {
+  _origQuiz(btn, qIdx, opIdx);
+  if (btn.classList.contains("incorrecta")) tocarSonido("err");
+  else if (btn.classList.contains("correcta")) tocarSonido("ok");
+};
+
+// === PLAYGROUND LIBRE ===
+const pgEd = document.getElementById("pg-editor");
+const pgPrev = document.getElementById("pg-preview");
+if (pgEd && pgPrev) {
+  pgEd.value = localStorage.getItem("tecnologia-v2-playground") || "<h1>Hola Playground</h1>\n<style>h1{color:#1a6dff;}</style>";
+  pgPrev.srcdoc = pgEd.value;
+  document.getElementById("pg-run").addEventListener("click", () => {
+    pgPrev.srcdoc = pgEd.value;
+  });
+  document.getElementById("pg-save").addEventListener("click", () => {
+    localStorage.setItem("tecnologia-v2-playground", pgEd.value);
+    pgPrev.srcdoc = pgEd.value;
+    tocarSonido("ok");
+    mostrarToast("💾 Playground guardado");
+  });
+  document.getElementById("pg-clear").addEventListener("click", () => {
+    pgEd.value = "";
+    pgPrev.srcdoc = "";
+  });
+}
+// === PROYECTO INTEGRADOR POR MÓDULO ===
+let proyectosFinales = JSON.parse(localStorage.getItem("tecnologia-v2-proyectos") || "{}");
+
+const proyectosModulo = {
+  html: { reto: "Crea una mini página con <header>, <h1>, <ul>, <li> y <a>.", reqs: ["<header>", "<h1>", "<ul>", "<li>", "<a"], pista: "Usa header, h1, lista ul/li y enlace a." },
+  css: { reto: "Crea un <style> con display:flex, gap, padding y border-radius.", reqs: ["<style>", "flex", "gap:", "padding:", "border-radius:"], pista: "Combina flexbox, padding y border-radius en <style>." },
+  js: { reto: "Crea un <script> con const, una function, un if y getElementById.", reqs: ["<script>", "const ", "function", "if", "getElementById"], pista: "Une variables, función, condición y DOM." },
+  ux: { reto: "Crea un título <h2> y 2 <button> con background, color y min-height:44px.", reqs: ["<h2>", "<button", "background", "color", "44px"], pista: "Cuida jerarquía, contraste y tamaño táctil." },
+  qa: { reto: "Crea un <form> con <input required>, <h3> de reporte y console.log.", reqs: ["<form>", "required", "<h3>", "console.log"], pista: "Une validación HTML, reporte y consola." },
+  datos: { reto: "Crea una <table> y un <script> con JSON.stringify y localStorage.", reqs: ["<table>", "<script>", "JSON.stringify", "localStorage"], pista: "Combina tabla HTML con JSON y localStorage." },
+  proyecto: { reto: "Crea una tarjeta <div> con <h3>, <p> y <button onclick='...'>.", reqs: ["<div", "<h3>", "<p>", "<button", "onclick"], pista: "Tarjeta completa con acción al clic." },
+  portafolio: { reto: "Crea un <article> con <h1>, <p>, <span> y <a href='mailto:...'>.", reqs: ["<article>", "<h1>", "<p>", "<span>", "mailto:"], pista: "Presentación, proyecto, skills y contacto." }
+};
+
+function abrirProyectoFinal(modKey) {
+  const box = document.getElementById("proyecto-final-box");
+  const p = proyectosModulo[modKey];
+  const m = modulos[modKey];
+  box.innerHTML = `
+    <div class="card" style="margin-bottom:16px;border:2px solid var(--gold);">
+      <div class="card-head">
+        <h3>🧪 Proyecto Final: ${m.ico} ${m.nombre}</h3>
+        <span class="tag-gold">+50 XP</span>
+      </div>
+      <p style="margin-bottom:8px;">${esc(p.reto)}</p>
+      <textarea id="pf-editor" class="editor-area" placeholder="Escribe aquí tu proyecto integrador..."></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="validarProyectoFinal('${modKey}')">✔ Entregar Proyecto</button>
+        <button class="btn-secondary" onclick="document.getElementById('proyecto-final-box').innerHTML=''">Cerrar</button>
+      </div>
+      <div id="pf-feedback" class="reto-feedback"></div>
+    </div>
+  `;
+}
+
+function validarProyectoFinal(modKey) {
+  const ed = document.getElementById("pf-editor");
+  const fb = document.getElementById("pf-feedback");
+  const p = proyectosModulo[modKey];
+  const code = (ed ? ed.value : "").toLowerCase();
+  const faltan = p.reqs.filter(r => !code.includes(r.toLowerCase()));
+
+  if (faltan.length === 0) {
+    proyectosFinales[modKey] = true;
+    localStorage.setItem("tecnologia-v2-proyectos", JSON.stringify(proyectosFinales));
+    sumarXP(50, "🎓 ¡Proyecto aprobado! Certificado desbloqueado (+50 XP)");
+    document.getElementById("proyecto-final-box").innerHTML = "";
+    renderLogros();
+  } else {
+    tocarSonido("err");
+    fb.className = "reto-feedback err";
+    fb.textContent = "❌ Aún falta algo. Pista: " + p.pista;
+  }
+}
+
+renderLogros = function () {
+  const hechas = Object.keys(progreso).length;
+  const retos = Object.keys(retosCompletados).length;
+  const insignias = [
+    { ico: "🌱", titulo: "Primer Paso", desc: "Completa 1 lección", ok: hechas >= 1 },
+    { ico: "⚡", titulo: "Manos al Código", desc: "Supera 3 retos en editor", ok: retos >= 3 },
+    { ico: "🔥", titulo: "Constancia", desc: "Alcanza 150 XP", ok: stats.xp >= 150 },
+    { ico: "👑", titulo: "Graduado", desc: "Completa 20 lecciones", ok: hechas >= 20 }
+  ];
+
+  document.getElementById("logros-badges-grid").innerHTML = insignias.map(b => `
+    <div class="badge-card ${b.ok ? "unlocked" : ""}">
+      <div class="ico">${b.ico}</div>
+      <strong>${b.titulo}</strong>
+      <p class="muted">${b.desc}</p>
+    </div>
+  `).join("");
+
+  document.getElementById("certificados-grid").innerHTML = Object.keys(modulos).map(k => {
+    const m = modulos[k];
+    const comp = m.lecciones.filter((_, i) => progreso[k + "-" + i]).length;
+    const listo = comp === m.lecciones.length;
+    const proyOk = !!proyectosFinales[k];
+    let accion = `<span class="tag-soft">Completa 5/5 lecciones</span>`;
+    if (listo && !proyOk) accion = `<button class="btn-secondary" onclick="abrirProyectoFinal('${k}')">🧪 Hacer Proyecto Final</button>`;
+    if (listo && proyOk) accion = `<button class="btn-primary" onclick="descargarCertificado('${k}')">🎓 Descargar PNG</button>`;
+    return `<div class="card">
+      <strong>${m.ico} ${m.nombre}</strong>
+      <p class="muted" style="margin:6px 0 10px;">${comp}/5 lecciones ${proyOk ? "• Proyecto ✔" : ""}</p>
+      ${accion}
+    </div>`;
+  }).join("");
+};
