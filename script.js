@@ -862,5 +862,184 @@ renderRecursos = function () {
     </div>
   `).join("");
 };
+// === NIVEL XP, MISIONES DIARIAS, PISTAS EN QUIZ Y FILTROS DE CURSOS ===
+let filtroCursoTab = "todos";
+const hoyFecha = () => new Date().toISOString().slice(0, 10);
 
+function cargarMisiones() {
+  const saved = JSON.parse(localStorage.getItem("tecnologia-v2-misiones") || "null");
+  if (saved && saved.fecha === hoyFecha()) return saved;
+  return { fecha: hoyFecha(), reto: false, quiz: false, leccion: false, cobrado: false };
+}
+let misionesHoy = cargarMisiones();
+function guardarMisiones() {
+  localStorage.setItem("tecnologia-v2-misiones", JSON.stringify(misionesHoy));
+}
+
+function infoRango(xp) {
+  if (xp >= 1000) return { actual: "Creador Pro", sig: "Máximo", meta: 1000, pct: 100 };
+  if (xp >= 500) return { actual: "Constructor", sig: "Creador Pro", meta: 1000, pct: Math.round(((xp - 500) / 500) * 100) };
+  if (xp >= 200) return { actual: "Explorador", sig: "Constructor", meta: 500, pct: Math.round(((xp - 200) / 300) * 100) };
+  return { actual: "Novato", sig: "Explorador", meta: 200, pct: Math.round((xp / 200) * 100) };
+}
+
+function reclamarBonoMisiones() {
+  if (misionesHoy.reto && misionesHoy.quiz && misionesHoy.leccion && !misionesHoy.cobrado) {
+    misionesHoy.cobrado = true;
+    guardarMisiones();
+    sumarXP(30, "🎁 ¡Bono de Misiones Diarias! +30 XP");
+    renderInicio();
+  }
+}
+
+const _origRenderInicioM = renderInicio;
+renderInicio = function () {
+  _origRenderInicioM();
+  const vista = document.getElementById("vista-inicio");
+  if (!vista) return;
+
+  let nivelBox = document.getElementById("nivel-barra-box");
+  if (!nivelBox) {
+    nivelBox = document.createElement("div");
+    nivelBox.id = "nivel-barra-box";
+    nivelBox.className = "nivel-box";
+    const hero = vista.querySelector(".hero-card");
+    if (hero) hero.insertAdjacentElement("afterend", nivelBox);
+  }
+  const r = infoRango(stats.xp);
+  nivelBox.innerHTML = `
+    <div class="nivel-head">
+      <strong>🏅 Rango: ${r.actual}</strong>
+      <span class="muted">${stats.xp >= 1000 ? "¡Rango máximo alcanzado!" : `${stats.xp} / ${r.meta} XP para ${r.sig}`}</span>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" style="width:${r.pct}%;background:var(--gold);"></div></div>
+  `;
+
+  let misBox = document.getElementById("misiones-card");
+  if (!misBox) {
+    misBox = document.createElement("div");
+    misBox.id = "misiones-card";
+    misBox.className = "card";
+    misBox.style.marginBottom = "18px";
+    const grid2 = vista.querySelector(".grid-2");
+    if (grid2) grid2.insertAdjacentElement("afterend", misBox);
+  }
+  const listas = misionesHoy.reto && misionesHoy.quiz && misionesHoy.leccion;
+  misBox.innerHTML = `
+    <div class="card-head">
+      <h2>🎯 Misiones de Hoy</h2>
+      <span class="tag-gold">+30 XP extra</span>
+    </div>
+    <div class="misiones-list">
+      <div class="mision-item ${misionesHoy.reto ? "done" : ""}"><span>💻 Supera 1 reto en el editor</span><strong>${misionesHoy.reto ? "✅" : "⏳"}</strong></div>
+      <div class="mision-item ${misionesHoy.quiz ? "done" : ""}"><span>✅ Acerta 1 pregunta de Quiz</span><strong>${misionesHoy.quiz ? "✅" : "⏳"}</strong></div>
+      <div class="mision-item ${misionesHoy.leccion ? "done" : ""}"><span>🎓 Completa 1 lección</span><strong>${misionesHoy.leccion ? "✅" : "⏳"}</strong></div>
+    </div>
+    ${misionesHoy.cobrado
+      ? `<span class="tag-soft">✔ Bono de hoy reclamado</span>`
+      : `<button class="btn-primary" ${listas ? "" : "disabled style='opacity:0.5;cursor:not-allowed;'"} onclick="reclamarBonoMisiones()">🎁 Reclamar +30 XP</button>`}
+  `;
+};
+
+const _origValidarRetoM = validarReto;
+validarReto = function () {
+  _origValidarRetoM();
+  const fb = document.getElementById("reto-feedback");
+  if (fb && fb.classList.contains("ok") && !misionesHoy.reto) {
+    misionesHoy.reto = true;
+    guardarMisiones();
+  }
+};
+
+const _origResponderQuizM = responderQuiz;
+responderQuiz = function (btn, qIdx, opIdx) {
+  _origResponderQuizM(btn, qIdx, opIdx);
+  if (btn.classList.contains("correcta") && !misionesHoy.quiz) {
+    misionesHoy.quiz = true;
+    guardarMisiones();
+  }
+  if (btn.classList.contains("incorrecta")) {
+    const bloque = document.getElementById("quiz-q-" + qIdx);
+    const lec = modulos[moduloActual].lecciones[leccionActual];
+    if (bloque && !bloque.querySelector(".quiz-pista")) {
+      const p = document.createElement("p");
+      p.className = "quiz-pista";
+      p.textContent = "💡 Pista: " + lec.contenido;
+      bloque.appendChild(p);
+    }
+  }
+};
+
+document.getElementById("btn-completar-leccion").addEventListener("click", () => {
+  const key = moduloActual + "-" + leccionActual;
+  if (progreso[key] && !misionesHoy.leccion) {
+    misionesHoy.leccion = true;
+    guardarMisiones();
+  }
+});
+
+renderCursos = function (filtro = "") {
+  const grid = document.getElementById("cursos-grid");
+  const vista = document.getElementById("vista-cursos");
+  if (!grid || !vista) return;
+
+  const totalHechas = Object.keys(progreso).length;
+  const totalProy = typeof proyectosFinales !== "undefined" ? Object.keys(proyectosFinales).length : 0;
+
+  let statsBar = document.getElementById("cursos-stats-bar");
+  if (!statsBar) {
+    statsBar = document.createElement("div");
+    statsBar.id = "cursos-stats-bar";
+    grid.insertAdjacentElement("beforebegin", statsBar);
+  }
+  statsBar.innerHTML = `
+    <div class="cursos-stats">
+      <span>📚 Lecciones: ${totalHechas}/40</span>
+      <span>🧪 Proyectos finales: ${totalProy}/8</span>
+    </div>
+    <div class="recursos-filtros">
+      ${[["todos","Todos"],["encurso","En curso"],["completados","Completados"],["nuevos","Sin empezar"]].map(([id, txt]) =>
+        `<button class="l-pill ${filtroCursoTab === id ? "active" : ""}" onclick="filtroCursoTab='${id}';renderCursos();">${txt}</button>`
+      ).join("")}
+    </div>
+  `;
+
+  const q = filtro.trim().toLowerCase();
+  const keys = Object.keys(modulos).filter(k => {
+    const m = modulos[k];
+    const hechas = m.lecciones.filter((_, i) => progreso[k + "-" + i]).length;
+    if (!q) {
+      if (filtroCursoTab === "encurso" && (hechas === 0 || hechas === 5)) return false;
+      if (filtroCursoTab === "completados" && hechas < 5) return false;
+      if (filtroCursoTab === "nuevos" && hechas > 0) return false;
+      return true;
+    }
+    return m.nombre.toLowerCase().includes(q) || m.titulo.toLowerCase().includes(q) ||
+      m.lecciones.some(l => l.titulo.toLowerCase().includes(q) || l.contenido.toLowerCase().includes(q));
+  });
+
+  if (!keys.length) {
+    grid.innerHTML = `<p class="muted">No hay cursos en esta categoría.</p>`;
+    return;
+  }
+
+  grid.innerHTML = keys.map(k => {
+    const m = modulos[k];
+    const col = coloresModulo[k] || "#1a6dff";
+    const hechas = m.lecciones.filter((_, i) => progreso[k + "-" + i]).length;
+    const pct = Math.round((hechas / m.lecciones.length) * 100);
+    return `<div class="curso-card" style="border-top:5px solid ${col};">
+      <div class="card-head">
+        <h2>${m.ico} ${m.nombre}</h2>
+        <span class="tag-soft">${hechas}/5</span>
+      </div>
+      <p class="muted">${m.titulo}</p>
+      <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <button class="btn-primary" onclick="abrirEstudio('${k}', 0)">Estudiar →</button>
+    </div>`;
+  }).join("");
+};
+
+renderInicio();
+  
 
