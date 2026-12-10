@@ -21,7 +21,7 @@ const modulos = {
       { titulo: "Diseño Responsivo", duracion: "18 min", contenido: "Las Media Queries (@media) adaptan tu web al tamaño de pantallas móviles y escritorio.", puntos: ["@media (min-width)", "Unidades % y rem", "Enfoque mobile-first"], codigo: "<style>\n  @media (min-width: 600px) { body { background: #eef; } }\n</style>\n<p>Responsivo</p>", actividad: "Escribe una regla @media con min-width.", validador: ["@media", "min-width"], pista: "Usa @media (min-width: 600px) { ... }.", quiz: [{ pregunta: "¿Qué significa diseñar mobile-first?", opciones: ["Solo funciona en Android", "Diseñar primero para móvil y escalar con min-width", "Ocultar imágenes en PC", "Usar max-width: 300px siempre"], correcta: 1 }, { pregunta: "¿Qué unidad depende del ancho visible de la ventana?", opciones: ["px", "rem", "vw", "em"], correcta: 2 }] }
     ]
   },
-    js: {
+      js: {
     nombre: "JavaScript", ico: "⚡", tag: "Módulo 3: JavaScript",
     titulo: "Lógica e interactividad",
     lecciones: [
@@ -43,6 +43,7 @@ const modulos = {
       { titulo: "Consistencia", duracion: "12 min", contenido: "Usa los mismos bordes, colores y estilos en toda tu app para que se sienta profesional.", puntos: ["Paleta limitada", "Variables CSS (--primary)", "Iconos coherentes"], codigo: "<button style='border-radius:10px;'>A</button> <button style='border-radius:10px;'>B</button>", actividad: "Crea dos botones con el mismo border-radius.", validador: ["<button", "border-radius"], pista: "Aplica border-radius a tus botones.", quiz: [{ pregunta: "¿Qué herramienta de CSS facilita mantener colores consistentes?", opciones: ["Variables CSS (:root)", "Etiquetas <font>", "Tablas HTML", "alert()"], correcta: 0 }, { pregunta: "¿Qué efecto tiene cambiar de estilo en cada pantalla?", opciones: ["Hace la app más divertida", "Genera desconfianza y curva de aprendizaje", "Mejora la velocidad", "Ahorra batería"], correcta: 1 }] }
     ]
   },
+
     qa: {
     nombre: "QA / Tester", ico: "🐞", tag: "Módulo 5: QA / Tester",
     titulo: "Encuentra y evita errores",
@@ -65,7 +66,7 @@ const modulos = {
       { titulo: "Métricas Clave", duracion: "12 min", contenido: "Medir porcentajes y rachas te ayuda a tomar decisiones con datos reales.", puntos: ["KPIs claros", "Porcentaje = parte / total * 100", "Visualización"], codigo: "<p>Avance: <strong>75%</strong></p>", actividad: "Muestra un indicador usando <strong> y %.", validador: ["<strong>", "%"], pista: "Pon <strong>75%</strong>.", quiz: [{ pregunta: "Si completaste 10 de 40 lecciones, ¿qué porcentaje llevas?", opciones: ["10%", "25%", "40%", "50%"], correcta: 1 }, { pregunta: "¿Qué es un KPI?", opciones: ["Un lenguaje de programación", "Un indicador clave de rendimiento", "Un tipo de base de datos", "Un error de red"], correcta: 1 }] }
     ]
   },
-      proyecto: {
+    proyecto: {
     nombre: "Proyecto", ico: "🚀", tag: "Módulo 7: Proyecto",
     titulo: "Construye una app real",
     lecciones: [
@@ -172,7 +173,7 @@ function actualizarHeaderStats() {
   document.getElementById("badge-xp").textContent = stats.xp;
   document.getElementById("badge-racha").textContent = stats.racha;
   document.getElementById("badge-nivel").textContent = "Nivel: " + obtenerNivel(stats.xp);
-                                  }
+}
 const hoyFecha = () => new Date().toISOString().slice(0, 10);
 
 function cargarMisiones() {
@@ -353,7 +354,7 @@ function activarSubtab(tab) {
   document.querySelectorAll(".subpanel").forEach(p => p.classList.remove("active"));
   const panel = document.getElementById("panel-" + tab);
   if (panel) panel.classList.add("active");
-          }
+}
 function renderEstudio() {
   const mod = modulos[moduloActual];
   const lec = mod.lecciones[leccionActual];
@@ -461,7 +462,9 @@ function renderRecursos() {
       ${glosarioTech.map(([t, d]) => `<div class="mision-item" style="display:block;"><strong>${t}:</strong> <span class="muted">${d}</span></div>`).join("")}
     </div>
   `;
- let flashTimer = null;
+  }
+
+    let flashTimer = null;
 let flashTiempo = 60;
 let flashPuntos = 0;
 let flashPool = [];
@@ -665,7 +668,7 @@ function finalizarFlash() {
   if (flashPuntos > 0) sumarXP(flashPuntos * 2, `⚡ ¡${flashPuntos} aciertos! +${flashPuntos * 2} XP`);
   renderInicio();
 }
-}
+
 const proyectosModulo = {
   html: { reto: "Crea una mini página con <header>, <h1>, <ul>, <li> y <a>.", reqs: ["<header>", "<h1>", "<ul>", "<li>", "<a"], pista: "Usa header, h1, lista ul/li y enlace a." },
   css: { reto: "Crea un <style> con display:flex, gap, padding y border-radius.", reqs: ["<style>", "flex", "gap:", "padding:", "border-radius:"], pista: "Combina flexbox, padding y border-radius en <style>." },
@@ -969,4 +972,4 @@ if (localStorage.getItem("tecnologia-v2-tema") === "oscuro") {
 aplicarNombre(localStorage.getItem("tecnologia-v2-nombre") || "Juan David");
 actualizarHeaderStats();
 renderInicio();
-    
+
