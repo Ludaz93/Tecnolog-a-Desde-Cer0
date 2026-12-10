@@ -397,3 +397,24 @@ html, body { max-width: 100%; overflow-x: hidden; }
 }
 .req-badge.ok { border-color: var(--green); color: var(--green); }
 .footer-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.nivel-box {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.nivel-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
+.misiones-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 12px; }
+.mision-item {
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--surface-2); padding: 9px 12px; border-radius: 10px; font-size: 13px;
+}
+.mision-item.done { border-left: 4px solid var(--green); }
+.cursos-stats {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px 14px; margin-bottom: 12px;
+  display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; font-weight: 700;
+}
+.quiz-pista {
+  margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+  background: rgba(245,180,0,0.14); font-size: 12px; color: var(--text);
+}
