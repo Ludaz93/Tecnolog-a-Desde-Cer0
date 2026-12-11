@@ -1233,4 +1233,25 @@ if (!localStorage.getItem("tecnologia-v2-onboarding")) {
 
 renderInicio();
 
+// === NOMBRE GENÉRICO PARA NUEVOS VISITANTES ===
+if (!localStorage.getItem("tecnologia-v2-nombre")) {
+  document.getElementById("nombre-usuario").textContent = "Estudiante";
+  document.getElementById("saludo-titulo").textContent = "¡Hola, Estudiante!";
+}
+
+const obCard = document.querySelector("#onboard-modal .card");
+if (obCard && !document.getElementById("ob-nombre")) {
+  const inp = document.createElement("input");
+  inp.id = "ob-nombre";
+  inp.type = "text";
+  inp.placeholder = "Escribe tu nombre...";
+  inp.style.cssText = "width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);margin-bottom:10px;background:var(--surface-2);color:var(--text);";
+  const btnOb = obCard.querySelector("button");
+  obCard.insertBefore(inp, btnOb);
+  btnOb.addEventListener("click", () => {
+    const val = inp.value.trim();
+    if (val) aplicarNombre(val);
+  });
+}
+
 
