@@ -438,3 +438,32 @@ html, body { max-width: 100%; overflow-x: hidden; }
   cursor: pointer;
 }
 .color-dot.active { box-shadow: 0 0 0 3px var(--text); }
+
+.pet-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.pet-avatar {
+  width: 64px; height: 64px; border-radius: 16px;
+  background: var(--surface-2); border: 2px solid var(--gold);
+  display: grid; place-items: center; font-size: 36px; flex-shrink: 0;
+}
+.pet-choices { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.pet-btn {
+  padding: 6px 10px; border-radius: 99px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); font-size: 12px;
+  font-weight: 700; cursor: pointer;
+}
+.pet-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.fs-modal {
+  position: fixed; inset: 0; background: #0a1e42; z-index: 200;
+  display: flex; flex-direction: column;
+}
+.fs-modal.hidden { display: none; }
+.fs-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; background: #071530; color: #fff; font-weight: 700;
+}
+.fs-frame { flex: 1; width: 100%; border: none; background: #fff; }
+.onboard-overlay {
+  position: fixed; inset: 0; background: rgba(10,30,66,0.72);
+  display: grid; place-items: center; padding: 16px; z-index: 180;
+}
+.onboard-overlay.hidden { display: none; }
