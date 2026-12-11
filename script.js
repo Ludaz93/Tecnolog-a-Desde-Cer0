@@ -1088,5 +1088,149 @@ if (backupCard) {
   btnCard.addEventListener("click", descargarTarjetaEstudiante);
   backupCard.querySelector(".backup-actions").prepend(btnCard);
     }
+// === MASCOTA EVOLUTIVA, PANTALLA COMPLETA, COMPARTIR Y BIENVENIDA ===
+const mascotasData = {
+  buho: { nombre: "Búho", etapas: [[0,"🥚","Huevo Sabio"],[100,"🐣","Pichón"],[300,"🦉","Búho Web"],[700,"🦅","Águila Tech"]] },
+  dragon: { nombre: "Dragón", etapas: [[0,"🥚","Huevo Fuego"],[100,"🦎","Lagarto"],[300,"🦖","Dino Code"],[700,"🐉","Dragón Pro"]] },
+  robot: { nombre: "Robot", etapas: [[0,"🔩","Chip Base"],[100,"🦾","Brazo Bot"],[300,"🤖","Bot Dev"],[700,"🚀","Cyber-Bot"]] },
+  zorro: { nombre: "Zorro", etapas: [[0,"🐾","Cachorro"],[100,"🦊","Zorro Web"],[300,"🐺","Lobo Dev"],[700,"🦁","Rey Código"]] }
+};
+
+let mascotaElegida = localStorage.getItem("tecnologia-v2-mascota") || "buho";
+
+function etapaMascota(tipo, xp) {
+  const m = mascotasData[tipo] || mascotasData.buho;
+  let actual = m.etapas[0];
+  let sig = m.etapas[1] || null;
+  for (let i = 0; i < m.etapas.length; i++) {
+    if (xp >= m.etapas[i][0]) {
+      actual = m.etapas[i];
+      sig = m.etapas[i + 1] || null;
+    }
+  }
+  return { icono: actual[1], titulo: actual[2], sig };
+}
+
+function elegirMascota(tipo) {
+  mascotaElegida = tipo;
+  localStorage.setItem("tecnologia-v2-mascota", tipo);
+  renderInicio();
+  mostrarToast("🐾 Compañero actualizado");
+}
+
+function compartirApp() {
+  const txt = `Llevo ⚡ ${stats.xp} XP y ${Object.keys(progreso).length}/40 lecciones en Tecnología desde Cero.`;
+  const url = location.href;
+  if (navigator.share) {
+    navigator.share({ title: "Tecnología desde Cero", text: txt, url }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt + " " + url);
+    mostrarToast("📋 Enlace y progreso copiados");
+  }
+}
+
+function abrirPantallaCompleta(editorId) {
+  const ed = document.getElementById(editorId);
+  if (!ed) return;
+  let modal = document.getElementById("fs-modal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "fs-modal";
+    modal.className = "fs-modal hidden";
+    modal.innerHTML = `
+      <div class="fs-bar">
+        <span>🖥️ Vista previa completa</span>
+        <button class="btn-danger" onclick="document.getElementById('fs-modal').classList.add('hidden')">✕ Cerrar</button>
+      </div>
+      <iframe id="fs-frame" class="fs-frame" title="Vista completa"></iframe>
+    `;
+    document.body.appendChild(modal);
+  }
+  document.getElementById("fs-frame").srcdoc = ed.value;
+  modal.classList.remove("hidden");
+}
+
+const _origRenderInicioPet = renderInicio;
+renderInicio = function () {
+  _origRenderInicioPet();
+  const vista = document.getElementById("vista-inicio");
+  if (!vista) return;
+
+  const et = etapaMascota(mascotaElegida, stats.xp);
+  const av = document.getElementById("avatar-iniciales");
+  if (av) av.textContent = et.icono;
+
+  let petCard = document.getElementById("mascota-card");
+  if (!petCard) {
+    petCard = document.createElement("div");
+    petCard.id = "mascota-card";
+    petCard.className = "card";
+    petCard.style.marginBottom = "16px";
+    const nivelBox = document.getElementById("nivel-barra-box");
+    if (nivelBox) nivelBox.insertAdjacentElement("afterend", petCard);
+  }
+
+  petCard.innerHTML = `
+    <div class="card-head">
+      <h2>🐾 Tu Compañero</h2>
+      <button class="btn-secondary" onclick="compartirApp()">📤 Compartir</button>
+    </div>
+    <div class="pet-row">
+      <div class="pet-avatar">${et.icono}</div>
+      <div style="flex:1;">
+        <strong>${et.titulo}</strong>
+        <p class="muted">${et.sig ? `Evoluciona a ${et.sig[1]} ${et.sig[2]} con ${et.sig[0]} XP` : "¡Evolución máxima alcanzada!"}</p>
+      </div>
+    </div>
+    <div class="pet-choices">
+      ${Object.keys(mascotasData).map(k => `<button class="pet-btn ${mascotaElegida === k ? "active" : ""}" onclick="elegirMascota('${k}')">${mascotasData[k].etapas[2][1]} ${mascotasData[k].nombre}</button>`).join("")}
+    </div>
+  `;
+};
+
+const _origRenderEstudioFS = renderEstudio;
+renderEstudio = function () {
+  _origRenderEstudioFS();
+  const ed = document.getElementById("codigo-editor");
+  if (ed && ed.nextElementSibling && !document.getElementById("btn-fs-estudio")) {
+    const b = document.createElement("button");
+    b.id = "btn-fs-estudio";
+    b.className = "btn-secondary";
+    b.textContent = "⛶ Pantalla grande";
+    b.addEventListener("click", () => abrirPantallaCompleta("codigo-editor"));
+    ed.nextElementSibling.appendChild(b);
+  }
+};
+
+const pgClearBtn = document.getElementById("pg-clear");
+if (pgClearBtn && pgClearBtn.parentElement && !document.getElementById("btn-fs-pg")) {
+  const bPg = document.createElement("button");
+  bPg.id = "btn-fs-pg";
+  bPg.className = "btn-secondary";
+  bPg.textContent = "⛶ Pantalla grande";
+  bPg.addEventListener("click", () => abrirPantallaCompleta("pg-editor"));
+  pgClearBtn.parentElement.appendChild(bPg);
+}
+
+if (!localStorage.getItem("tecnologia-v2-onboarding")) {
+  const ob = document.createElement("div");
+  ob.id = "onboard-modal";
+  ob.className = "onboard-overlay";
+  ob.innerHTML = `
+    <div class="card" style="max-width:420px;width:100%;">
+      <h2 style="margin-bottom:8px;">👋 ¡Bienvenido a Tecnología desde Cero!</h2>
+      <p class="muted" style="margin-bottom:10px;">Así funciona tu aprendizaje:</p>
+      <ul class="puntos-list" style="margin-bottom:14px;">
+        <li><strong>1. Teoría:</strong> lee la explicación y el ejemplo.</li>
+        <li><strong>2. Editor:</strong> escribe tu código desde cero y verifícalo.</li>
+        <li><strong>3. Quiz:</strong> aprueba las 2 preguntas para sumar XP y evolucionar tu mascota.</li>
+      </ul>
+      <button class="btn-primary" onclick="localStorage.setItem('tecnologia-v2-onboarding','1');document.getElementById('onboard-modal').classList.add('hidden');">¡Entendido, vamos!</button>
+    </div>
+  `;
+  document.body.appendChild(ob);
+}
+
+renderInicio();
 
 
